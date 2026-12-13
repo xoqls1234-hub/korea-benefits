@@ -286,11 +286,26 @@
       padding: 4px 8px;
       white-space: nowrap;
     }
-    .src-name {
+    .src-info {
       min-width: 0;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--ink-sub);
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .src-info b {
+      font-size: 12.3px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .src-info i {
+      font-style: normal;
+      font-size: 10.8px;
+      font-weight: 600;
+      color: var(--muted);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;

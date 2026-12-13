@@ -286,11 +286,26 @@
       padding: 4px 8px;
       white-space: nowrap;
     }
-    .src-name {
+    .src-info {
       min-width: 0;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--ink-sub);
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .src-info b {
+      font-size: 12.3px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .src-info i {
+      font-style: normal;
+      font-size: 10.8px;
+      font-weight: 600;
+      color: var(--muted);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -501,9 +516,9 @@
         <span class="meta">3개 출처 데이터 · 제목·지역 기준 중복 제거 후 실제 제공 건수</span>
       </div>
       <div class="src-list">
-        <div class="src-row"><span class="src-badge">🏛️ 보조금24</span><span class="src-name">행정안전부 · 대한민국 공공서비스(혜택) 정보</span><span class="src-count">10,873<small>건</small></span></div>
-        <div class="src-row"><span class="src-badge">🏛️ 복지로</span><span class="src-name">보건복지부·한국사회보장정보원 · 복지로 중앙부처·지자체 복지서비스</span><span class="src-count">4,749<small>건</small></span></div>
-        <div class="src-row"><span class="src-badge">🏛️ 기업마당</span><span class="src-name">중소벤처기업부 · 기업마당 지원사업 공고</span><span class="src-count">1,049<small>건</small></span></div>
+        <div class="src-row"><span class="src-badge">🏛️ 보조금24</span><span class="src-info"><b>행정안전부</b><i>공공서비스 혜택정보</i></span><span class="src-count">10,873<small>건</small></span></div>
+        <div class="src-row"><span class="src-badge">🏛️ 복지로</span><span class="src-info"><b>보건복지부·한국사회보장정보원</b><i>중앙부처·지자체 복지서비스</i></span><span class="src-count">4,749<small>건</small></span></div>
+        <div class="src-row"><span class="src-badge">🏛️ 기업마당</span><span class="src-info"><b>중소벤처기업부</b><i>지원사업 공고</i></span><span class="src-count">1,049<small>건</small></span></div>
       </div>
       <div class="note">
         <b>숫자는 실제 연동 데이터에서 자동 집계됩니다.</b> 추정치나 샘플이 아니라, 공공데이터포털
@@ -562,9 +577,9 @@
         <span class="sec-sub">공공데이터포털</span>
       </div>
       <div class="inst-list">
-        <a class="inst" href="https://www.gov.kr/" target="_blank" rel="noopener"><span class="dot"></span><span class="inst-txt"><span class="inst-org">행정안전부</span><span class="inst-ds">대한민국 공공서비스(혜택) 정보 · 보조금24</span></span><span class="go">↗</span></a>
-        <a class="inst" href="https://www.bokjiro.go.kr/" target="_blank" rel="noopener"><span class="dot"></span><span class="inst-txt"><span class="inst-org">보건복지부·한국사회보장정보원</span><span class="inst-ds">복지로 중앙부처·지자체 복지서비스 · 복지로</span></span><span class="go">↗</span></a>
-        <a class="inst" href="https://www.bizinfo.go.kr/" target="_blank" rel="noopener"><span class="dot"></span><span class="inst-txt"><span class="inst-org">중소벤처기업부</span><span class="inst-ds">기업마당 지원사업 공고 · 기업마당</span></span><span class="go">↗</span></a>
+        <a class="inst" href="https://www.gov.kr/" target="_blank" rel="noopener"><span class="dot"></span><span class="inst-txt"><span class="inst-org">행정안전부</span><span class="inst-ds">공공서비스 혜택정보 · 보조금24</span></span><span class="go">↗</span></a>
+        <a class="inst" href="https://www.bokjiro.go.kr/" target="_blank" rel="noopener"><span class="dot"></span><span class="inst-txt"><span class="inst-org">보건복지부·한국사회보장정보원</span><span class="inst-ds">중앙부처·지자체 복지서비스 · 복지로</span></span><span class="go">↗</span></a>
+        <a class="inst" href="https://www.bizinfo.go.kr/" target="_blank" rel="noopener"><span class="dot"></span><span class="inst-txt"><span class="inst-org">중소벤처기업부</span><span class="inst-ds">지원사업 공고 · 기업마당</span></span><span class="go">↗</span></a>
         <a class="inst" href="https://www.data.go.kr/" target="_blank" rel="noopener"><span class="dot"></span><span class="inst-txt"><span class="inst-org">공공데이터포털</span><span class="inst-ds">data.go.kr · 공공데이터 개방 포털</span></span><span class="go">↗</span></a>
       </div>
       <div class="cprt">

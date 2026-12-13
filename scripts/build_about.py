@@ -16,14 +16,14 @@ from datetime import datetime
 
 # 출처 라벨 → (기관명, 데이터명, 링크)
 SOURCE_META = {
-    '보조금24': ('행정안전부', '대한민국 공공서비스(혜택) 정보', 'https://www.gov.kr/'),
-    '복지로': ('보건복지부·한국사회보장정보원', '복지로 중앙부처·지자체 복지서비스', 'https://www.bokjiro.go.kr/'),
-    '기업마당': ('중소벤처기업부', '기업마당 지원사업 공고', 'https://www.bizinfo.go.kr/'),
+    '보조금24': ('행정안전부', '공공서비스 혜택정보', 'https://www.gov.kr/'),
+    '복지로': ('보건복지부·한국사회보장정보원', '중앙부처·지자체 복지서비스', 'https://www.bokjiro.go.kr/'),
+    '기업마당': ('중소벤처기업부', '지원사업 공고', 'https://www.bizinfo.go.kr/'),
     '온통청년': ('고용노동부·한국고용정보원', '온통청년 청년정책', 'https://www.youthcenter.go.kr/'),
     'K-Startup': ('중소벤처기업부·창업진흥원', 'K-Startup 사업공고', 'https://www.k-startup.go.kr/'),
-    '마이홈': ('국토교통부', '마이홈포털 공공주택 모집공고', 'https://www.myhome.go.kr/'),
+    '마이홈': ('국토교통부', '공공주택 모집공고', 'https://www.myhome.go.kr/'),
     '장학재단': ('교육부·한국장학재단', '학자금지원정보(대학생)', 'https://www.kosaf.go.kr/'),
-    '소상공인': ('중소벤처기업부·소상공인시장진흥공단', '외부지원사업공고', 'https://www.sbiz.or.kr/'),
+    '소상공인': ('중소벤처기업부·소상공인시장진흥공단', '외부지원사업 공고', 'https://www.sbiz.or.kr/'),
 }
 
 TARGET_LABELS = {
@@ -121,7 +121,7 @@ def main():
         rows.append(
             '        <div class="src-row">'
             f'<span class="src-badge">🏛️ {label}</span>'
-            f'<span class="src-name">{org} · {ds}</span>'
+            f'<span class="src-info"><b>{org}</b><i>{ds}</i></span>'
             f'<span class="src-count">{fmt(cnt)}<small>건</small></span>'
             '</div>'
         )
