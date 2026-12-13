@@ -170,7 +170,6 @@ def targets(item, gov, bnat, bloc, biz):
         item.get('whoShort') or '',
         item.get('fullTarget') or '',
         item.get('ageLabel') or '',
-        item.get('category') or '',
     ])
     for code, rx in TARGET_RULES:
         if rx.search(text):
