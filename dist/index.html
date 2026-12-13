@@ -1191,6 +1191,38 @@
       color: var(--text-muted);
       margin-top: 3px;
     }
+
+    /* ── 푸터 (사이트 소개 링크) ── */
+    .site-footer {
+      margin-top: 22px;
+      padding: 16px 14px calc(20px + env(safe-area-inset-bottom));
+      border-top: 1px dashed var(--border);
+      text-align: center;
+    }
+    .footer-about-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 100%;
+      max-width: 260px;
+      padding: 11px 16px;
+      background: var(--brand-soft);
+      border: 1.5px solid rgba(15, 118, 110, 0.28);
+      border-radius: 999px;
+      color: var(--brand);
+      font-size: calc(13px * var(--scale));
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .footer-about-btn:active { background: #D9F5EC; }
+    .footer-line {
+      margin-top: 7px;
+      font-size: calc(10.5px * var(--scale));
+      line-height: 1.6;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -1360,6 +1392,13 @@
       </div>
     </div>
     <div class="cards" id="cardsBox"></div>
+
+    <!-- 푸터: 사이트 소개 -->
+    <footer class="site-footer">
+      <a class="footer-about-btn" href="/about" aria-label="사이트 소개 페이지로 이동">ℹ️ 사이트 소개</a>
+      <div class="footer-line" id="footerStat">공공데이터 실데이터 · 매일 새벽 05:00 갱신</div>
+      <div class="footer-line">공공데이터포털 공개 데이터를 이용한 평생 무료·광고 없는 정보 서비스입니다.</div>
+    </footer>
   </div>
 
   <!-- 지역 선택 모달 -->
@@ -1421,6 +1460,10 @@
         const metaRes = await fetch('./data/meta.json');
         const meta = await metaRes.json();
         REGIONS = meta.regions;
+        if (meta.totalCount) {
+          const fstat = el('footerStat');
+          if (fstat) fstat.textContent = `공공데이터 실데이터 ${meta.totalCount.toLocaleString()}건 · 매일 새벽 05:00 갱신`;
+        }
         if (!REGIONS.find(r => r.id === currentRegionId)) currentRegionId = REGIONS[0].id;
         const [natRes, regRes] = await Promise.all([
           fetch('./data/all.json'),

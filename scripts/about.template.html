@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>사이트 소개 · 전국 지원금 한눈에</title>
+  <meta name="description" content="전국 정부·지자체·청년·주거·창업·장학금 지원금을 공공데이터 실데이터 {{TOTAL}}건으로 한곳에서 찾는 무료 서비스입니다." />
+  <link rel="canonical" href="https://korea-benefits-citizens.pages.dev/about" />
+  <style>
+    :root {
+      --cream: #FBF7EE;
+      --cream-2: #F4EDDD;
+      --surface: #FFFFFF;
+      --brand: #0f7a6c;
+      --brand-deep: #0a564c;
+      --brand-soft: #E4F6F0;
+      --gold: #C08A2E;
+      --ink: #16211F;
+      --ink-sub: #43514E;
+      --muted: #78857F;
+      --line: #E7DFCC;
+      --shadow: 0 6px 22px rgba(22, 33, 31, 0.07);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { color: inherit; }
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 0 18px calc(28px + env(safe-area-inset-bottom));
+    }
+
+    /* ── 상단 바 ── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px 0 6px;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--brand-deep);
+      text-decoration: none;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 13px;
+      box-shadow: 0 1px 3px rgba(22,33,31,0.04);
+    }
+    .topbar-tag {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--brand-deep);
+      background: var(--brand-soft);
+      border-radius: 999px;
+      padding: 5px 10px;
+      white-space: nowrap;
+    }
+
+    /* ── 히어로 ── */
+    .hero {
+      position: relative;
+      margin-top: 10px;
+      background:
+        radial-gradient(120% 80% at 100% 0%, #FFFDF6 0%, rgba(255,253,246,0) 60%),
+        linear-gradient(160deg, #0f7a6c 0%, #0a564c 100%);
+      border-radius: 22px;
+      padding: 26px 20px 22px;
+      color: #FFF;
+      box-shadow: 0 10px 30px rgba(10, 86, 76, 0.22);
+      overflow: hidden;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      right: -46px;
+      top: -46px;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.07);
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 11px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: 27px;
+      line-height: 1.3;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: #FFE9B8;
+    }
+    .hero p {
+      margin: 12px 0 0;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #DDF1EC;
+      font-weight: 500;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .hero-stat {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 13px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .hero-stat strong {
+      display: block;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .hero-stat span {
+      display: block;
+      margin-top: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #CDE9E2;
+    }
+
+    /* ── 섹션 공통 ── */
+    section { margin-top: 26px; }
+    .sec-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .sec-num {
+      flex: 0 0 auto;
+      width: 22px;
+      height: 22px;
+      border-radius: 8px;
+      background: var(--brand);
+      color: #FFF;
+      font-size: 11.5px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sec-head h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .sec-head .sec-sub {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .value-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .value-card {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 15px 15px 14px;
+      box-shadow: var(--shadow);
+    }
+    .value-ico {
+      flex: 0 0 auto;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--brand-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+    }
+    .value-card h3 {
+      margin: 0 0 4px;
+      font-size: 14.5px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .value-card p {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--ink-sub);
+    }
+
+    /* ── 실데이터 현황 ── */
+    .total-banner {
+      background: linear-gradient(150deg, #FFFDF6 0%, #F4EDDD 100%);
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      padding: 17px 16px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .total-banner .lbl {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--brand-deep);
+      letter-spacing: -0.01em;
+    }
+    .total-banner .num {
+      display: block;
+      margin: 3px 0 2px;
+      font-size: 34px;
+      line-height: 1.1;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      color: var(--brand-deep);
+    }
+    .total-banner .num small { font-size: 17px; font-weight: 900; margin-left: 2px; }
+    .total-banner .meta {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .src-list { display: grid; gap: 7px; }
+    .src-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 11px 13px;
+    }
+    .src-badge {
+      flex: 0 0 auto;
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--brand-deep);
+      background: var(--brand-soft);
+      border-radius: 8px;
+      padding: 4px 8px;
+      white-space: nowrap;
+    }
+    .src-name {
+      min-width: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .src-count {
+      margin-left: auto;
+      flex: 0 0 auto;
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--brand-deep);
+      letter-spacing: -0.02em;
+    }
+    .src-count small { font-size: 10.5px; font-weight: 800; color: var(--muted); margin-left: 1px; }
+    .note {
+      margin-top: 10px;
+      font-size: 11.5px;
+      line-height: 1.6;
+      color: var(--muted);
+      background: var(--cream-2);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .note b { color: var(--brand-deep); }
+
+    /* ── 주요 기능 ── */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .feat {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 13px 13px 14px;
+      box-shadow: var(--shadow);
+    }
+    .feat-ico {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--brand-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      margin-bottom: 9px;
+    }
+    .feat h3 {
+      margin: 0 0 3px;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .feat p {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--ink-sub);
+    }
+    .feat.wide { grid-column: 1 / -1; display: flex; gap: 11px; align-items: center; }
+    .feat.wide .feat-ico { margin-bottom: 0; flex: 0 0 auto; }
+
+    /* ── 출처·저작권 ── */
+    .inst-list { display: grid; gap: 7px; }
+    .inst {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-decoration: none;
+    }
+    .inst .dot {
+      flex: 0 0 auto;
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--gold);
+    }
+    .inst .inst-txt { min-width: 0; }
+    .inst .inst-org {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    .inst .inst-ds {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .inst .go {
+      margin-left: auto;
+      flex: 0 0 auto;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--brand);
+    }
+    .cprt {
+      margin-top: 12px;
+      font-size: 11px;
+      line-height: 1.7;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--line);
+      border-radius: 14px;
+      padding: 13px 14px;
+    }
+    .cprt b { color: var(--ink-sub); font-weight: 800; }
+
+    /* ── 돌아가기 ── */
+    .cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 24px;
+      padding: 15px 18px;
+      background: linear-gradient(150deg, #0f7a6c 0%, #0a564c 100%);
+      color: #FFF;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      border-radius: 16px;
+      text-decoration: none;
+      box-shadow: 0 8px 20px rgba(10, 86, 76, 0.2);
+    }
+    .cta:active { transform: translateY(1px); }
+    .site-foot {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 10.5px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+    .site-foot a { color: var(--brand-deep); font-weight: 700; text-decoration: none; }
+
+    @media (min-width: 520px) {
+      .value-grid { grid-template-columns: 1fr 1fr; }
+      .feat-grid { grid-template-columns: repeat(3, 1fr); }
+      .feat.wide { grid-column: 1 / -1; }
+      .hero h1 { font-size: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back-link" href="/">← 지원금 찾기</a>
+      <span class="topbar-tag">ℹ️ 사이트 소개</span>
+    </div>
+
+    <!-- 히어로 -->
+    <div class="hero">
+      <span class="hero-eyebrow">🇰🇷 전국 지원금 한눈에 · 공식 데이터</span>
+      <h1>전국 지원금,<br /><em>한 곳에서</em> 다 찾으세요</h1>
+      <p>
+        정부·지자체·청년·주거·창업·장학금 지원사업을 공공데이터 실데이터로 모아
+        내 지역·내 상황에 맞는 것만 골라 보여드립니다. 매일 새벽 5시에 새로 고칩니다.
+      </p>
+      <div class="hero-stats">
+        <div class="hero-stat"><strong>{{TOTAL}}</strong><span>지원사업 건</span></div>
+        <div class="hero-stat"><strong>{{REGION_COUNT}}개</strong><span>시·도 전체</span></div>
+        <div class="hero-stat"><strong>{{SIGUNGU_COUNT}}곳</strong><span>시·군·구</span></div>
+      </div>
+    </div>
+
+    <!-- 1. 핵심 가치 -->
+    <section>
+      <div class="sec-head">
+        <span class="sec-num">1</span>
+        <h2>이런 서비스예요</h2>
+      </div>
+      <div class="value-grid">
+        <div class="value-card">
+          <span class="value-ico">🔎</span>
+          <div>
+            <h3>전국 지원금을 한곳에서</h3>
+            <p>중앙부처·지자체·청년정책·공공주택·창업공고·장학금까지, 흩어져 있던 지원사업을 한 화면에서 찾습니다.</p>
+          </div>
+        </div>
+        <div class="value-card">
+          <span class="value-ico">📝</span>
+          <div>
+            <h3>찾고 나서 신청까지 바로</h3>
+            <p>필요 서류와 발급처, 접수처 길찾기, 담당 부서 원터치 전화를 상세창에서 바로 연결합니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 실데이터 현황 -->
+    <section>
+      <div class="sec-head">
+        <span class="sec-num">2</span>
+        <h2>지금 연동된 실데이터</h2>
+        <span class="sec-sub">{{UPDATED_DATE}} 기준</span>
+      </div>
+      <div class="total-banner">
+        <span class="lbl">공공데이터포털 공식 데이터 통합</span>
+        <span class="num">{{TOTAL}}<small>건</small></span>
+        <span class="meta">{{SOURCE_COUNT}}개 기관 데이터 · 중복 제거 후 실제 제공 건수</span>
+      </div>
+      <div class="src-list">
+{{SOURCE_ROWS}}
+      </div>
+      <div class="note">
+        <b>숫자는 실제 연동 데이터에서 자동 집계됩니다.</b> 추정치나 샘플이 아니라, 공공데이터포털
+        (data.go.kr)에서 내려받은 원문을 제목·지역 기준으로 중복 제거해 합산한 건수입니다.
+        데이터 갱신: {{UPDATED_DATETIME}}
+      </div>
+    </section>
+
+    <!-- 3. 주요 기능 -->
+    <section>
+      <div class="sec-head">
+        <span class="sec-num">3</span>
+        <h2>주요 기능</h2>
+      </div>
+      <div class="feat-grid">
+        <div class="feat">
+          <span class="feat-ico">📍</span>
+          <h3>2단계 지역 선택</h3>
+          <p>시·도 → 시·군·구 순서로 골라 우리 동네 사업만 정확히 봅니다.</p>
+        </div>
+        <div class="feat">
+          <span class="feat-ico">👥</span>
+          <h3>대상별 빠른 찾기</h3>
+          <p>{{TARGET_LIST}} 한 번에 걸러 봅니다.</p>
+        </div>
+        <div class="feat">
+          <span class="feat-ico">🧾</span>
+          <h3>4칸 요약</h3>
+          <p>누가 · 무엇을 · 어떻게 · 언제까지, 네 칸으로 핵심만 정리해 보여줍니다.</p>
+        </div>
+        <div class="feat">
+          <span class="feat-ico">가+</span>
+          <h3>어르신 큰글씨 모드</h3>
+          <p>글씨를 키우고 버튼을 크게 만들어 어르신도 편하게 봅니다.</p>
+        </div>
+        <div class="feat">
+          <span class="feat-ico">🌙</span>
+          <h3>매일 새벽 5시 갱신</h3>
+          <p>공고가 올라오면 다음 날 아침 새 목록으로 확인합니다.</p>
+        </div>
+        <div class="feat wide">
+          <span class="feat-ico">💚</span>
+          <div>
+            <h3>평생 100% 무료 · 광고 없음</h3>
+            <p>회원가입도, 결제도, 배너 광고도 없습니다. 누구나 부담 없이 쓰는 공공 정보 서비스입니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 데이터 출처 -->
+    <section>
+      <div class="sec-head">
+        <span class="sec-num">4</span>
+        <h2>데이터 출처</h2>
+        <span class="sec-sub">공공데이터포털</span>
+      </div>
+      <div class="inst-list">
+{{INSTITUTIONS}}
+      </div>
+      <div class="cprt">
+        <b>공공저작물 출처 표기</b><br />
+        본 사이트가 제공하는 지원사업 정보는 위 기관이 공공데이터포털(data.go.kr)을 통해 공개한
+        공공데이터를 이용해 만들었습니다. 데이터의 정확성·최신성은 원 제공기관의 공고가 기준이며,
+        실제 신청 전에는 반드시 원문 공고와 담당 기관 안내를 확인해 주세요.<br />
+        본 사이트는 공공데이터를 활용한 <b>비영리 정보 제공 서비스</b>이며, 어떤 기관의 공식
+        승인이나 제휴를 받은 서비스가 아닙니다.
+      </div>
+    </section>
+
+    <a class="cta" href="/">← 지원금 찾기로 돌아가기</a>
+    <div class="site-foot">
+      전국 지원금 한눈에 · 공공데이터 {{TOTAL}}건 · {{UPDATED_DATE}} 갱신<br />
+      데이터 문의: <a href="https://www.data.go.kr/" target="_blank" rel="noopener">공공데이터포털 ↗</a>
+    </div>
+  </div>
+</body>
+</html>
