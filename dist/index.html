@@ -46,29 +46,38 @@
 
     /* 1. 상단바 (명확한 '지역 선택' 표기 + 큰글씨 + 공유) */
     .header-nav {
+      /* 좁은 화면(360px)·큰글씨 모드에서도 넘치지 않게 상단바 전용 배율을 따로 둔다 */
+      --hscale: min(var(--scale), 1.14);
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 6px 0 12px;
       flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px 0 10px;
     }
     .town-selector {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      min-width: 0;
+      max-width: 100%;
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: 12px;
-      padding: 8px 12px;
+      padding: 7px 10px;
       color: var(--text);
-      font-size: calc(14px * var(--scale));
+      font-size: calc(13px * var(--hscale));
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 1px 3px rgba(0,0,0,0.03);
     }
+    #townNameLabel {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .town-badge-label {
-      font-size: calc(11px * var(--scale));
+      flex-shrink: 0;
+      font-size: calc(10.5px * var(--hscale));
       font-weight: 700;
       color: var(--brand);
       background: var(--brand-soft);
@@ -76,13 +85,14 @@
       border-radius: 6px;
     }
     .town-arrow {
-      font-size: calc(11px * var(--scale));
+      flex-shrink: 0;
+      font-size: calc(10px * var(--hscale));
       color: var(--text-muted);
     }
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
     .pill-action-btn {
@@ -92,10 +102,11 @@
       border: 1.5px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      padding: 7px 11px;
+      padding: 6px 9px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: calc(12px * var(--hscale));
       font-weight: 800;
+      white-space: nowrap;
       cursor: pointer;
       box-shadow: 0 1px 3px rgba(0,0,0,0.03);
     }
@@ -103,6 +114,35 @@
       background: var(--text);
       color: var(--surface);
       border-color: var(--text);
+    }
+
+    /* 실시간 방문자 카운터 (오늘 / 누적) — 우측 여백에 붙는 컴팩트 배지 */
+    .visit-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: auto;
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: calc(10.5px * var(--hscale));
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .visit-counter strong {
+      font-size: calc(11.5px * var(--hscale));
+      font-weight: 800;
+      color: var(--brand);
+      letter-spacing: -0.01em;
+    }
+    .vc-split {
+      width: 1px;
+      height: 9px;
+      background: var(--border);
     }
 
     /* 2. 화이트 전광판 카드 */
@@ -1145,6 +1185,11 @@
           <span>🔗</span>
           <span>공유</span>
         </button>
+      </div>
+      <div class="visit-counter" id="visitCounter" title="오늘 · 누적 방문자 수" aria-live="polite" aria-label="방문자 수 불러오는 중">
+        <span>오늘 <strong id="vcToday">-</strong></span>
+        <span class="vc-split" aria-hidden="true"></span>
+        <span>누적 <strong id="vcTotal">-</strong></span>
       </div>
     </header>
 
@@ -2317,8 +2362,65 @@ ${item.fullCriteria}` : ''}</div>
       renderScreen();
     };
 
+    // ───────────────────────────────────────────────────────────
+    // 실시간 방문자 카운터 (오늘 / 누적)
+    // · 같은 날 첫 방문에만 POST(=D1 +1), 이후 새로고침은 GET(읽기만)
+    // · API·D1 오류, 미연결이면 '-' 로 조용히 유지 (페이지는 그대로)
+    // ───────────────────────────────────────────────────────────
+    const VISIT_SESSION_KEY = 'kb_visited_day';
+    const VISIT_CAP = 100000;
+
+    function kstDayString() {
+      return new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    }
+
+    // 0~999: '42명' / 1,000~9,999: '1.2천' / 10,000~99,999: '1.2만' / 10만 이상: '10만+'
+    function formatVisitorCount(n) {
+      if (n === null || n === undefined || !isFinite(n) || n < 0) return '-';
+      const v = Math.floor(n);
+      if (v >= VISIT_CAP) return '10만+';
+      if (v >= 10000) return (Math.floor(v / 1000) / 10).toFixed(1) + '만';
+      if (v >= 1000) return (Math.floor(v / 100) / 10).toFixed(1) + '천';
+      return v + '명';
+    }
+
+    function setVisitorBadge(today, total) {
+      const tEl = el('vcToday');
+      const totEl = el('vcTotal');
+      if (tEl) tEl.textContent = formatVisitorCount(today);
+      if (totEl) totEl.textContent = formatVisitorCount(total);
+      const box = el('visitCounter');
+      if (box) box.setAttribute('aria-label', `오늘 방문자 ${formatVisitorCount(today)}, 누적 방문자 ${formatVisitorCount(total)}`);
+    }
+
+    async function loadVisitorCounter() {
+      const today = kstDayString();
+      let seenDay = '';
+      try { seenDay = sessionStorage.getItem(VISIT_SESSION_KEY) || ''; } catch (e) {}
+      const isFirstToday = seenDay !== today;
+
+      try {
+        const res = await fetch('/api/visit', {
+          method: isFirstToday ? 'POST' : 'GET',
+          cache: 'no-store',
+          headers: isFirstToday ? { 'content-type': 'application/json' } : undefined
+        });
+        const data = await res.json();
+        if (data && data.ok && typeof data.today === 'number' && typeof data.total === 'number') {
+          setVisitorBadge(data.today, data.total);
+          if (isFirstToday) {
+            try { sessionStorage.setItem(VISIT_SESSION_KEY, today); } catch (e) {}
+          }
+        }
+        // { ok:false, fallback:true } 이면 '-' 그대로 두고 아무것도 표시하지 않는다
+      } catch (e) {
+        // 네트워크·JSON 오류 → 조용히 무시 (페이지 깨짐 없음)
+      }
+    }
+
     applyFontSizeMode();
     loadInitialData();
+    loadVisitorCounter();
   </script>
 </body>
 </html>
