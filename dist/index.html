@@ -732,13 +732,18 @@
     }
     .doc-item {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      flex-direction: column;
+      gap: 6px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 12px;
+    }
+    .doc-item-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
     .doc-tit {
       font-size: calc(13px * var(--scale));
@@ -1087,8 +1092,7 @@
         <a id="staticModalMapBtn" target="_blank" rel="noopener" href="https://map.naver.com/" style="flex:1;min-width:140px;text-align:center;background:#FFF;color:var(--brand);border:1.5px solid var(--brand);text-decoration:none;padding:12px 14px;border-radius:12px;font-weight:800;font-size:calc(13px * var(--scale));">🗺️ 접수처 길찾기</a>
       </div>
 
-      <div style="display:flex;gap:8px;margin-top:8px;">
-        <a id="staticModalTelBtn" href="tel:110" style="flex:1;white-space:nowrap;text-align:center;background:var(--surface-sub);color:var(--text);border:1px solid var(--border);text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:700;font-size:calc(12.5px * var(--scale));">📞 담당자 전화</a>
+      <div id="staticModalExtraRow" style="display:none;gap:8px;margin-top:8px;">
         <a id="staticModalDetailBtn" target="_blank" rel="noopener" href="https://www.gov.kr/" style="flex:1;white-space:nowrap;text-align:center;background:var(--surface-sub);color:var(--text);border:1px solid var(--border);text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:700;font-size:calc(12.5px * var(--scale));">📋 공고 원문 보기 ›</a>
       </div>
     </div>
@@ -1431,14 +1435,14 @@
         const info = DOC_REGISTRY[docName] || { place: '발급처 확인', url: null, note: '주민센터 또는 온라인' };
         return `
           <div class="doc-item">
-            <div>
-              <div class="doc-tit">📄 ${docName}</div>
-              <div class="doc-sub">${info.note}</div>
+            <div class="doc-tit">📄 ${docName}</div>
+            <div class="doc-item-bottom">
+              <div class="doc-sub" style="flex:1;">${info.note}</div>
+              ${info.url 
+                ? `<a class="doc-action-link" target="_blank" rel="noopener" href="${info.url}" style="flex-shrink:0;white-space:nowrap;">${info.place} ›</a>`
+                : `<span class="doc-action-static" style="flex-shrink:0;white-space:nowrap;">${info.place}</span>`
+              }
             </div>
-            ${info.url 
-              ? `<a class="doc-action-link" href="${info.url}">${info.place} ›</a>`
-              : `<span class="doc-action-static">${info.place}</span>`
-            }
           </div>
         `;
       }).join('');
@@ -1522,14 +1526,13 @@ ${item.fullCriteria}` : ''}</div>
       el('staticModalApplyBtn').href = applyHref;
       el('staticModalApplyBtn').textContent = `💻 ${item.applySiteName || '공식 온라인 신청'} ›`;
       el('staticModalMapBtn').href = `https://map.naver.com/v5/search/${encodeURIComponent(item.place || '주민센터')}`;
-      el('staticModalTelBtn').href = `tel:${cleanTel}`;
-      el('staticModalTelBtn').textContent = `📞 ${cleanTel} 전화걸기`;
+      const detRow = el('staticModalExtraRow');
       const detBtn = el('staticModalDetailBtn');
       if (detailHref && detailHref !== applyHref) {
         detBtn.href = detailHref;
-        detBtn.style.display = 'block';
+        detRow.style.display = 'flex';
       } else {
-        detBtn.style.display = 'none';
+        detRow.style.display = 'none';
       }
       el('detailModal').classList.add('open');
     };
