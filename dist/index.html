@@ -1407,6 +1407,7 @@
               }
               ${item.isNew ? `<span class="badge new">🆕 신규</span>` : ''}
               <span class="badge loc">${item.regionLabel}</span>
+              ${item.sourceLabel ? `<span class="badge method" style="background:#ECFDF5;color:#047857;">🏛️ ${item.sourceLabel}</span>` : ''}
               <span class="badge method">${item.method}</span>
             </div>
           </div>
@@ -1453,6 +1454,7 @@
             <div class="tag-cluster" style="margin-bottom:6px;">
               ${item.dday !== null ? `<span class="badge dday">🚨 D-${item.dday} (${item.deadlineLabel})</span>` : `<span class="badge always">${item.deadlineLabel}</span>`}
               <span class="badge loc">${item.regionLabel}</span>
+              ${item.sourceLabel ? `<span class="badge method" style="background:#ECFDF5;color:#047857;">🏛️ ${item.sourceLabel}</span>` : ''}
               <span class="badge method">${item.method}</span>
             </div>
             <h2 style="margin:0;font-size:calc(18px * var(--scale));font-weight:800;line-height:1.3;">${item.title}</h2>
