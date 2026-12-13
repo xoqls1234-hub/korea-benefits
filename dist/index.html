@@ -1088,12 +1088,8 @@
       </div>
 
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-        <a id="staticModalApplyBtn" target="_blank" rel="noopener" href="https://www.gov.kr/" style="flex:1;min-width:140px;text-align:center;background:var(--brand);color:#FFF;text-decoration:none;padding:12px 14px;border-radius:12px;font-weight:800;font-size:calc(13px * var(--scale));">💻 공식 온라인 신청 ›</a>
+        <a id="staticModalApplyBtn" target="_blank" rel="noopener" href="https://www.gov.kr/" style="flex:1;min-width:140px;text-align:center;background:var(--brand);color:#FFF;text-decoration:none;padding:12px 14px;border-radius:12px;font-weight:800;font-size:calc(13px * var(--scale));">🔗 공식 상세 링크 ›</a>
         <a id="staticModalMapBtn" target="_blank" rel="noopener" href="https://map.naver.com/" style="flex:1;min-width:140px;text-align:center;background:#FFF;color:var(--brand);border:1.5px solid var(--brand);text-decoration:none;padding:12px 14px;border-radius:12px;font-weight:800;font-size:calc(13px * var(--scale));">🗺️ 접수처 길찾기</a>
-      </div>
-
-      <div id="staticModalExtraRow" style="display:none;gap:8px;margin-top:8px;">
-        <a id="staticModalDetailBtn" target="_blank" rel="noopener" href="https://www.gov.kr/" style="flex:1;white-space:nowrap;text-align:center;background:var(--surface-sub);color:var(--text);border:1px solid var(--border);text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:700;font-size:calc(12.5px * var(--scale));">📋 공고 원문 보기 ›</a>
       </div>
     </div>
   </div>
@@ -1522,18 +1518,9 @@ ${item.fullCriteria}` : ''}</div>
       `;
 
       const applyHref = item.applyUrl || item.detailUrl || 'https://www.gov.kr/';
-      const detailHref = item.detailUrl || applyHref;
       el('staticModalApplyBtn').href = applyHref;
-      el('staticModalApplyBtn').textContent = `💻 ${item.applySiteName || '공식 온라인 신청'} ›`;
+      el('staticModalApplyBtn').textContent = '🔗 공식 상세 링크 ›';
       el('staticModalMapBtn').href = `https://map.naver.com/v5/search/${encodeURIComponent(item.place || '주민센터')}`;
-      const detRow = el('staticModalExtraRow');
-      const detBtn = el('staticModalDetailBtn');
-      if (detailHref && detailHref !== applyHref) {
-        detBtn.href = detailHref;
-        detRow.style.display = 'flex';
-      } else {
-        detRow.style.display = 'none';
-      }
       el('detailModal').classList.add('open');
     };
 
