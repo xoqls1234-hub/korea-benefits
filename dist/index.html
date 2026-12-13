@@ -2411,8 +2411,11 @@ ${item.fullCriteria}` : ''}</div>
           if (isFirstToday) {
             try { sessionStorage.setItem(VISIT_SESSION_KEY, today); } catch (e) {}
           }
+        } else {
+          // { ok:false, fallback:true } (D1 미연결·한도 초과 등) → '-' 유지, 화면은 그대로
+          const box = el('visitCounter');
+          if (box) box.setAttribute('aria-label', '방문자 수 집계 준비 중');
         }
-        // { ok:false, fallback:true } 이면 '-' 그대로 두고 아무것도 표시하지 않는다
       } catch (e) {
         // 네트워크·JSON 오류 → 조용히 무시 (페이지 깨짐 없음)
       }
