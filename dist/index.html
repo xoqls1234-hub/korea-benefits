@@ -44,67 +44,74 @@
       padding: 12px 16px calc(40px + env(safe-area-inset-bottom));
     }
 
-    /* 1. 상단바 (명확한 '지역 선택' 표기 + 큰글씨 + 공유) */
+    /* 1. 상단바 (지역 선택 + 큰글씨 + 공유 + 방문자) — 360px에서도 무조건 한 줄 */
     .header-nav {
-      /* 좁은 화면(360px)·큰글씨 모드에서도 넘치지 않게 상단바 전용 배율을 따로 둔다 */
-      --hscale: min(var(--scale), 1.14);
+      /* 좁은 화면·큰글씨 모드에서도 넘치지 않게 상단바 전용 배율을 따로 둔다 */
+      --hscale: min(var(--scale), 1.12);
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
+      flex-wrap: nowrap;          /* ★ 절대 줄바꿈 없음 */
+      gap: 5px;
       padding: 6px 0 10px;
+      min-width: 0;
     }
     .town-selector {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
+      flex: 0 1 auto;             /* 모자라면 지역 이름이 줄어들어 한 줄 유지 */
       min-width: 0;
-      max-width: 100%;
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: 12px;
-      padding: 7px 10px;
+      padding: 6px 8px;
       color: var(--text);
-      font-size: calc(13px * var(--hscale));
+      font-size: calc(12.5px * var(--hscale));
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 1px 3px rgba(0,0,0,0.03);
     }
     #townNameLabel {
+      flex-shrink: 1;
+      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     .town-badge-label {
       flex-shrink: 0;
-      font-size: calc(10.5px * var(--hscale));
+      font-size: calc(10px * var(--hscale));
       font-weight: 700;
       color: var(--brand);
       background: var(--brand-soft);
-      padding: 2px 6px;
+      padding: 2px 5px;
       border-radius: 6px;
+      white-space: nowrap;
     }
+    .town-badge-label .lbl-short { display: none; }
     .town-arrow {
       flex-shrink: 0;
-      font-size: calc(10px * var(--hscale));
+      font-size: calc(9px * var(--hscale));
       color: var(--text-muted);
     }
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 5px;
+      flex-wrap: nowrap;
+      gap: 4px;
       flex-shrink: 0;
     }
     .pill-action-btn {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
+      flex-shrink: 0;
       border: 1.5px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      padding: 6px 9px;
+      padding: 6px 8px;
       border-radius: 999px;
-      font-size: calc(12px * var(--hscale));
+      font-size: calc(11.5px * var(--hscale));
       font-weight: 800;
       white-space: nowrap;
       cursor: pointer;
@@ -116,33 +123,52 @@
       border-color: var(--text);
     }
 
-    /* 실시간 방문자 카운터 (오늘 / 누적) — 우측 여백에 붙는 컴팩트 배지 */
+    /* 실시간 방문자 카운터 (오늘 / 누적) — 위아래 2줄 초컴팩트 배지(폭 62~72px) */
     .visit-counter {
       display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      margin-left: auto;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 0;
+      margin-left: auto;          /* 우측 끝에 붙임 */
       flex-shrink: 0;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 9px;
-      font-size: calc(10.5px * var(--hscale));
+      border-radius: 10px;
+      padding: 3px 7px;
+      font-size: calc(9.5px * var(--hscale));
       font-weight: 700;
+      line-height: 1.22;
       color: var(--text-muted);
       white-space: nowrap;
       box-shadow: 0 1px 3px rgba(0,0,0,0.03);
     }
+    .vc-line {
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
+      white-space: nowrap;
+    }
+    .vc-key { flex-shrink: 0; }
     .visit-counter strong {
-      font-size: calc(11.5px * var(--hscale));
+      font-size: calc(10.5px * var(--hscale));
       font-weight: 800;
       color: var(--brand);
       letter-spacing: -0.01em;
     }
-    .vc-split {
-      width: 1px;
-      height: 9px;
-      background: var(--border);
+    /* 360px급 좁은 화면: 상단바는 글자를 키우지 않고(넘침 방지), 라벨만 짧게 */
+    @media (max-width: 430px) {
+      .header-nav { --hscale: 1; gap: 4px; }
+      .town-badge-label { font-size: 10px; padding: 2px 4px; }
+      .town-badge-label .lbl-full { display: none; }
+      .town-badge-label .lbl-short { display: inline; }
+      .pill-action-btn { padding: 6px 7px; font-size: 11.5px; }
+      #fontToggleLabel { display: none; }
+      .visit-counter { padding: 3px 6px; font-size: 9.5px; }
+      .visit-counter strong { font-size: 10.5px; }
+    }
+    @media (max-width: 340px) {
+      .share-label { display: none; }
     }
 
     /* 2. 화이트 전광판 카드 */
@@ -1171,25 +1197,24 @@
   <div class="app">
     <!-- 1. 상단바 (명확한 '지역 선택' + '큰글씨' + '공유') -->
     <header class="header-nav">
-      <button class="town-selector" id="openTownBtn" type="button">
-        <span class="town-badge-label">지역 선택</span>
+      <button class="town-selector" id="openTownBtn" type="button" aria-label="내 지역 선택">
+        <span class="town-badge-label"><span class="lbl-full">지역 선택</span><span class="lbl-short">지역</span></span>
         <span id="townNameLabel">경남 거제시</span>
         <span class="town-arrow">▼</span>
       </button>
       <div class="header-actions">
-        <button class="pill-action-btn" id="fontToggleBtn" type="button">
+        <button class="pill-action-btn" id="fontToggleBtn" type="button" aria-label="큰글씨 크기 전환">
           <span>가+</span>
           <span id="fontToggleLabel">큰글씨</span>
         </button>
-        <button class="pill-action-btn" id="headerShareBtn" type="button">
+        <button class="pill-action-btn" id="headerShareBtn" type="button" aria-label="공유">
           <span>🔗</span>
-          <span>공유</span>
+          <span class="share-label">공유</span>
         </button>
       </div>
       <div class="visit-counter" id="visitCounter" title="오늘 · 누적 방문자 수" aria-live="polite" aria-label="방문자 수 불러오는 중">
-        <span>오늘 <strong id="vcToday">-</strong></span>
-        <span class="vc-split" aria-hidden="true"></span>
-        <span>누적 <strong id="vcTotal">-</strong></span>
+        <span class="vc-line"><span class="vc-key">오늘</span><strong id="vcToday">-</strong></span>
+        <span class="vc-line"><span class="vc-key">누적</span><strong id="vcTotal">-</strong></span>
       </div>
     </header>
 
