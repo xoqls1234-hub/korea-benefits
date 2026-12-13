@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>전국 지원금 한눈에 (공식 실데이터 1만건 연동)</title>
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --surface-sub: #f3f4f6;
+      --surface-card: #ffffff;
+      --text: #111827;
+      --text-sub: #374151;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --brand: #0f766e;
+      --brand-soft: #ecfdf5;
+      --danger: #e11d48;
+      --danger-soft: #fff1f2;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      --radius: 16px;
+      --scale: 1;
+    }
+
+    body.large-text {
+      --scale: 1.24;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      line-height: 1.48;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 16px calc(40px + env(safe-area-inset-bottom));
+    }
+
+    /* 1. 상단바 (명확한 '지역 선택' 표기 + 큰글씨 + 공유) */
+    .header-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0 12px;
+      flex-wrap: wrap;
+    }
+    .town-selector {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      color: var(--text);
+      font-size: calc(14px * var(--scale));
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .town-badge-label {
+      font-size: calc(11px * var(--scale));
+      font-weight: 700;
+      color: var(--brand);
+      background: var(--brand-soft);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .town-arrow {
+      font-size: calc(11px * var(--scale));
+      color: var(--text-muted);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .pill-action-btn {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .pill-action-btn.active {
+      background: var(--text);
+      color: var(--surface);
+      border-color: var(--text);
+    }
+
+    /* 2. 화이트 전광판 카드 */
+    .hero-board {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .hero-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hero-count-text {
+      font-size: calc(15px * var(--scale));
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+    .hero-count-text strong {
+      font-size: calc(24px * var(--scale));
+      font-weight: 800;
+      color: var(--brand);
+      margin-right: 2px;
+    }
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: calc(11px * var(--scale));
+      font-weight: 700;
+      color: var(--brand);
+      background: var(--brand-soft);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brand);
+      display: inline-block;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .scope-pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .scope-pill-btn {
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: calc(11.5px * var(--scale));
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.12s ease;
+    }
+    .scope-pill-btn.active {
+      background: var(--brand);
+      color: #FFF;
+      border-color: var(--brand);
+    }
+    .scope-summary-card {
+      background: #F0FDFA;
+      border: 1.5px solid var(--brand);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .scope-summary-card.show {
+      display: block;
+    }
+    .scope-summary-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: calc(13.5px * var(--scale));
+      font-weight: 800;
+      color: var(--brand);
+    }
+    .scope-cat-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .scope-cat-chip {
+      background: #FFF;
+      border: 1px solid rgba(15, 118, 110, 0.25);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: calc(12px * var(--scale));
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.12s ease;
+    }
+    .scope-cat-chip:active, .scope-cat-chip.active {
+      background: var(--brand);
+      color: #FFF;
+      border-color: var(--brand);
+    }
+
+    .hero-pill {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 11px 13px;
+      border-radius: 13px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      text-align: left;
+      background: var(--surface-sub);
+    }
+    .hero-pill.urgent {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .hero-pill.urgent.active {
+      border-color: var(--danger);
+      box-shadow: inset 0 0 0 1px var(--danger);
+    }
+    .hero-pill.new {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+    .hero-pill.new.active {
+      border-color: var(--brand);
+      box-shadow: inset 0 0 0 1px var(--brand);
+    }
+    .pill-title {
+      font-size: calc(12px * var(--scale));
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pill-num {
+      font-size: calc(17px * var(--scale));
+      font-weight: 800;
+    }
+
+    /* 3. ★ 전국 사업 통합 검색창 (지역 현황판 바로 위!) */
+    .search-section {
+      margin-bottom: 12px;
+    }
+    .search-wrap {
+      position: relative;
+    }
+    .search-input {
+      width: 100%;
+      padding: 14px 40px 14px 42px;
+      border-radius: 15px;
+      border: 1.5px solid var(--brand);
+      background: var(--surface);
+      color: var(--text);
+      font-size: calc(14px * var(--scale));
+      font-weight: 600;
+      outline: none;
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.08);
+    }
+    .search-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .search-ico {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--brand);
+      font-size: calc(16px * var(--scale));
+      pointer-events: none;
+    }
+    .search-clear-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: var(--surface-sub);
+      color: var(--text-muted);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 12px;
+      cursor: pointer;
+      display: none;
+    }
+    
+    /* 연관 검색어 드롭다운 레이어 */
+    .suggest-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+      z-index: 60;
+      display: none;
+    }
+    .suggest-dropdown.show { display: block; }
+    .suggest-title {
+      font-size: calc(11px * var(--scale));
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .suggest-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .suggest-chip {
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: calc(12px * var(--scale));
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .suggest-chip:active {
+      background: var(--brand-soft);
+      color: var(--brand);
+      border-color: var(--brand);
+    }
+    .suggest-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .suggest-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: calc(13px * var(--scale));
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.1s ease;
+    }
+    .suggest-item:hover, .suggest-item:active {
+      background: var(--surface-sub);
+      color: var(--brand);
+    }
+    .suggest-item-name {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .suggest-item-tag {
+      font-size: calc(11px * var(--scale));
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-sub);
+      padding: 2px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .search-hint {
+      font-size: calc(11px * var(--scale));
+      color: var(--text-muted);
+      margin-top: 5px;
+      padding-left: 4px;
+    }
+
+    /* 4. 전국 17개 시·도별 혜택 현황 */
+    .sido-overview-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .sido-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+    }
+    .sido-title {
+      font-size: calc(13px * var(--scale));
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sido-sub {
+      font-size: calc(11px * var(--scale));
+      color: var(--text-muted);
+    }
+    .sido-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+    }
+    .sido-scroll::-webkit-scrollbar { display: none; }
+    .sido-chip {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: calc(12px * var(--scale));
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+    .sido-chip.active {
+      border-color: var(--brand);
+      background: var(--brand);
+      color: #ffffff;
+    }
+    .sido-count-badge {
+      font-size: calc(11px * var(--scale));
+      font-weight: 800;
+      color: var(--brand);
+      background: var(--surface);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .sido-chip.active .sido-count-badge {
+      background: rgba(255,255,255,0.22);
+      color: #ffffff;
+    }
+
+    /* 5. 전체 분야 커버 10개 카테고리 (5열 2줄 / 큰글씨 3열) */
+    .icon-cats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px 4px;
+      margin-bottom: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 8px;
+      box-shadow: var(--shadow);
+    }
+    body.large-text .icon-cats {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px 6px;
+    }
+    .icon-cat-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+    .icon-circle {
+      width: calc(40px * var(--scale));
+      height: calc(40px * var(--scale));
+      border-radius: 13px;
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(18px * var(--scale));
+    }
+    .icon-cat-btn.active .icon-circle {
+      background: var(--brand);
+      color: #ffffff;
+      border-color: var(--brand);
+    }
+    .icon-cat-label {
+      font-size: calc(11px * var(--scale));
+      font-weight: 600;
+      color: var(--text-sub);
+      text-align: center;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .icon-cat-btn.active .icon-cat-label {
+      color: var(--brand);
+      font-weight: 800;
+    }
+
+    /* 활성 필터 표시 바 */
+    .active-filter-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--brand-soft);
+      border: 1px solid var(--brand);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: calc(12px * var(--scale));
+      font-weight: 700;
+      color: var(--brand);
+    }
+    .active-filter-bar.show { display: flex; }
+    .reset-filter-btn {
+      border: none;
+      background: var(--brand);
+      color: #ffffff;
+      font-size: calc(11px * var(--scale));
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* 리스트 헤더 */
+    .list-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: calc(13px * var(--scale));
+      color: var(--text-muted);
+      font-weight: 700;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    /* 카드 리스트 */
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .benefit-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+    .benefit-card:active { transform: scale(0.99); }
+    
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .tag-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .badge {
+      font-size: calc(11px * var(--scale));
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .badge.dday { background: var(--danger-soft); color: var(--danger); }
+    .badge.new { background: var(--brand-soft); color: var(--brand); }
+    .badge.always { background: var(--surface-sub); color: var(--text-muted); }
+    .badge.loc { background: #eff6ff; color: #1d4ed8; }
+    .badge.method { background: var(--surface-sub); color: var(--text-sub); }
+
+    .card-title {
+      font-size: calc(16px * var(--scale));
+      font-weight: 800;
+      margin: 0 0 6px;
+      color: var(--text);
+    }
+    .card-amount-tag {
+      display: inline-block;
+      font-size: calc(15px * var(--scale));
+      font-weight: 800;
+      color: var(--brand);
+      margin-bottom: 8px;
+    }
+    .card-who-text {
+      font-size: calc(13px * var(--scale));
+      color: var(--text-sub);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 4px;
+    }
+    .card-bottom-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: calc(12px * var(--scale));
+      color: var(--text-muted);
+    }
+    .doc-highlight {
+      font-weight: 700;
+      color: var(--brand);
+      background: var(--brand-soft);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    /* 상세 바텀시트 */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.55);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+    .overlay.open { display: flex; }
+    .bottom-sheet {
+      width: 100%;
+      max-width: 680px;
+      max-height: 88vh;
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      padding: 22px 20px calc(30px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+    }
+    @media (min-width: 640px) {
+      .overlay { align-items: center; padding: 20px; }
+      .bottom-sheet { border-radius: 24px; max-height: 85vh; }
+    }
+
+    .sheet-header-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .sheet-close-circle {
+      border: none;
+      background: var(--surface-sub);
+      color: var(--text-sub);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .sheet-block {
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .sheet-block-title {
+      margin: 0 0 8px;
+      font-size: calc(13px * var(--scale));
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sheet-block-amount {
+      font-size: calc(17px * var(--scale));
+      font-weight: 800;
+      color: var(--brand);
+      margin-bottom: 4px;
+    }
+    .sheet-block-desc {
+      font-size: calc(13px * var(--scale));
+      color: var(--text-sub);
+    }
+    .sheet-block ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: calc(14px * var(--scale));
+      color: var(--text);
+    }
+    .sheet-block li { margin-bottom: 4px; }
+
+    .docs-cluster {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .doc-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .doc-tit {
+      font-size: calc(13px * var(--scale));
+      font-weight: 700;
+      color: var(--text);
+    }
+    .doc-sub {
+      font-size: calc(11px * var(--scale));
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .doc-action-link {
+      flex-shrink: 0;
+      font-size: calc(12px * var(--scale));
+      font-weight: 700;
+      color: var(--brand);
+      background: var(--brand-soft);
+      padding: 6px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .doc-action-static {
+      flex-shrink: 0;
+      font-size: calc(11px * var(--scale));
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-sub);
+      padding: 5px 9px;
+      border-radius: 8px;
+    }
+
+    .contact-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1.5px solid var(--brand);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-top: 8px;
+      gap: 10px;
+    }
+    .contact-info-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .contact-dept {
+      font-size: calc(13px * var(--scale));
+      font-weight: 800;
+      color: var(--text);
+    }
+    .contact-tel-num {
+      font-size: calc(12px * var(--scale));
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .contact-call-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--brand);
+      color: #ffffff;
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: calc(13px * var(--scale));
+      font-weight: 800;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .btn-share {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: calc(14px * var(--scale));
+      font-weight: 700;
+      padding: 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-apply {
+      background: var(--brand);
+      color: #ffffff;
+      font-size: calc(15px * var(--scale));
+      font-weight: 800;
+      padding: 14px;
+      border-radius: 14px;
+      text-decoration: none;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(50px);
+      background: #111827;
+      color: #ffffff;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .region-select-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .reg-button {
+      padding: 13px 11px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-sub);
+      color: var(--text);
+      font-size: calc(13px * var(--scale));
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+    .reg-button.selected {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+    .reg-button small {
+      display: block;
+      font-size: calc(11px * var(--scale));
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- 1. 상단바 (명확한 '지역 선택' + '큰글씨' + '공유') -->
+    <header class="header-nav">
+      <button class="town-selector" id="openTownBtn" type="button">
+        <span class="town-badge-label">지역 선택</span>
+        <span id="townNameLabel">경남 거제시</span>
+        <span class="town-arrow">▼</span>
+      </button>
+      <div class="header-actions">
+        <button class="pill-action-btn" id="fontToggleBtn" type="button">
+          <span>가+</span>
+          <span id="fontToggleLabel">큰글씨</span>
+        </button>
+        <button class="pill-action-btn" id="headerShareBtn" type="button">
+          <span>🔗</span>
+          <span>공유</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. 화이트 전광판 카드 -->
+    <section class="hero-board">
+      <div class="hero-summary" style="margin-bottom:4px;">
+        <div class="hero-count-text">
+          <strong id="heroCountNum">1,923</strong>건 신청 가능
+        </div>
+        <div class="live-badge">
+          <span class="pulse-dot"></span>
+          <span>새벽 05:00 갱신완료</span>
+        </div>
+      </div>
+      <div id="heroBreakdown" class="scope-pills-wrap"></div>
+      <div class="hero-grid">
+        <button class="hero-pill urgent" id="btnUrgent" type="button">
+          <span class="pill-title"><span>🚨 마감 임박 (D-7)</span><span id="urgentCheck" style="font-size:11px;"></span></span>
+          <span class="pill-num" id="urgentCount">1건</span>
+        </button>
+        <button class="hero-pill new" id="btnNew" type="button">
+          <span class="pill-title"><span>🆕 7일 내 신규</span><span id="newCheck" style="font-size:11px;"></span></span>
+          <span class="pill-num" id="newCount">2건</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. ★ 전국 사업 통합 검색창 (지역 현황판 바로 위로 이동!) -->
+    <section class="search-section">
+      <div class="search-wrap">
+        <span class="search-ico">🔍</span>
+        <input class="search-input" id="searchBox" type="search" placeholder="전국 지원사업 검색 (예: 월세, 출산, 버스, 배달)" />
+        <button class="search-clear-btn" id="searchClearBtn" type="button">✕</button>
+
+        <!-- 연관 검색어 / 추천 검색어 드롭다운 레이어 -->
+        <div class="suggest-dropdown" id="suggestBox">
+          <div class="suggest-title">
+            <span id="suggestLabel">🔥 인기 검색어</span>
+            <span style="font-size:11px;cursor:pointer;color:var(--text-muted);" id="closeSuggestBtn">닫기 ✕</span>
+          </div>
+          <div class="suggest-chips" id="popularChips"></div>
+          <div class="suggest-list" id="suggestList" style="display:none;"></div>
+        </div>
+      </div>
+      <div class="search-hint" style="background:var(--brand-soft);border:1px solid rgba(15,118,110,0.2);padding:8px 12px;border-radius:10px;color:var(--brand);margin-top:8px;">📌 <strong>[지역 선택 필수]</strong> 상단에서 내 지역을 먼저 선택하셔야, 해당 지자체와 정부 공통 맞춤 혜택·연관 검색어가 정확하게 뜹니다.</div>
+    </section>
+
+    <!-- 4. 전국 17개 시·도별 혜택 현황 -->
+    <section class="sido-overview-card">
+      <div class="sido-head">
+        <div class="sido-title">
+          <span>🗺️</span>
+          <span>전국 시·도별 혜택 현황</span>
+        </div>
+        <span class="sido-sub">누르면 해당 지역으로 전환</span>
+      </div>
+      <div class="sido-scroll" id="sidoChipsBox"></div>
+      <div class="sido-scroll" id="sigunguChipsBox" style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);"></div>
+    </section>
+
+    <!-- 5. 10개 전체 분야 카테고리 -->
+    <nav class="icon-cats" id="iconCats">
+      <button class="icon-cat-btn active" data-cat="전체" type="button">
+        <div class="icon-circle">🌐</div>
+        <span class="icon-cat-label">전체</span>
+      </button>
+      <button class="icon-cat-btn" data-cat="주거·월세" type="button">
+        <div class="icon-circle">🏠</div>
+        <span class="icon-cat-label">주거·월세</span>
+      </button>
+      <button class="icon-cat-btn" data-cat="청년·취업" type="button">
+        <div class="icon-circle">🎓</div>
+        <span class="icon-cat-label">청년·취업</span>
+      </button>
+      <button class="icon-cat-btn" data-cat="신혼·육아" type="button">
+        <div class="icon-circle">👶</div>
+        <span class="icon-cat-label">신혼·육아</span>
+      </button>
+      <button class="icon-cat-btn" data-cat="소상공인" type="button">
+        <div class="icon-circle">💼</div>
+        <span class="icon-cat-label">소상공인</span>
+      </button>
+      <button class="icon-cat-btn" data-cat="생활·교통" type="button">
+        <div class="icon-circle">💳</div>
+        <span class="icon-cat-label">생활·교통</span>
+      </button>
+      <button class="icon-cat-btn" data-cat="어르신" type="button">
+        <div class="icon-circle">👵</div>
+        <span class="icon-cat-label">어르신</span>
+      </button>
+      <button class="icon-cat-btn" data-cat="의료·건강" type="button">
+        <div class="icon-circle">🏥</div>
+        <span class="icon-cat-label">의료·건강</span>
+      </button>
+      <button class="icon-cat-btn" data-cat="교육·장학" type="button">
+        <div class="icon-circle">📚</div>
+        <span class="icon-cat-label">교육·장학</span>
+      </button>
+      <button class="icon-cat-btn" data-cat="농어업·취약" type="button">
+        <div class="icon-circle">🌾</div>
+        <span class="icon-cat-label">농어업·취약</span>
+      </button>
+    </nav>
+
+    <!-- 활성 필터 알림 바 -->
+    <div class="active-filter-bar" id="activeFilterBar">
+      <span id="activeFilterText">필터 적용 중</span>
+      <button class="reset-filter-btn" id="resetFilterBtn" type="button">전체 보기 ✕</button>
+    </div>
+
+    <!-- 6. 혜택 리스트 -->
+    <div class="list-bar">
+      <span id="listTitleText">맞춤 혜택 목록</span>
+      <span>💡 누르면 서류 & 문의처 제공</span>
+    </div>
+    <div class="scope-summary-card" id="scopeSummaryCard"></div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin-bottom:12px;">
+      <div style="font-size:calc(11.5px * var(--scale));font-weight:800;color:var(--text-sub);margin-bottom:6px;">🏛️ 서류 발급 공식 사이트 바로가기</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <a target="_blank" rel="noopener" href="https://www.gov.kr/" style="font-size:12px;font-weight:700;color:var(--brand);background:var(--brand-soft);padding:5px 10px;border-radius:8px;text-decoration:none;">정부24 ↗</a>
+        <a target="_blank" rel="noopener" href="https://www.hometax.go.kr/" style="font-size:12px;font-weight:700;color:var(--brand);background:var(--brand-soft);padding:5px 10px;border-radius:8px;text-decoration:none;">홈택스 ↗</a>
+        <a target="_blank" rel="noopener" href="https://efamily.scourt.go.kr/" style="font-size:12px;font-weight:700;color:var(--brand);background:var(--brand-soft);padding:5px 10px;border-radius:8px;text-decoration:none;">전자가족시스템 ↗</a>
+        <a target="_blank" rel="noopener" href="https://www.nhis.or.kr/" style="font-size:12px;font-weight:700;color:var(--brand);background:var(--brand-soft);padding:5px 10px;border-radius:8px;text-decoration:none;">건강보험공단 ↗</a>
+        <a target="_blank" rel="noopener" href="https://www.wetax.go.kr/" style="font-size:12px;font-weight:700;color:var(--brand);background:var(--brand-soft);padding:5px 10px;border-radius:8px;text-decoration:none;">위택스 ↗</a>
+      </div>
+    </div>
+    <div class="cards" id="cardsBox"></div>
+  </div>
+
+  <!-- 지역 선택 모달 -->
+  <div class="overlay" id="townModal">
+    <div class="bottom-sheet">
+      <div class="sheet-header-box">
+        <div>
+          <h3 style="margin:0;font-size:calc(18px * var(--scale));font-weight:800;display:flex;align-items:center;gap:6px;">
+            <span>📍 내 지역 선택</span>
+            <span style="font-size:12px;color:#DC2626;background:#FEE2E2;padding:2px 8px;border-radius:6px;font-weight:800;">필수 선택</span>
+          </h3>
+          <p style="margin:4px 0 0;font-size:calc(12px * var(--scale));color:var(--text-sub);">거주하시는 시·도를 선택하셔야 해당 지자체와 정부 공통 맞춤 혜택이 정확히 조회됩니다</p>
+        </div>
+        <button class="sheet-close-circle" id="closeTownBtn" type="button">✕</button>
+      </div>
+      <div style="font-size:calc(12px * var(--scale));font-weight:800;color:var(--brand);margin:8px 0 6px;">1단계. 시·도 선택</div>
+      <div class="region-select-grid" id="townListGrid" style="grid-template-columns:repeat(4,1fr);gap:6px;"></div>
+      <div id="sigunguSection" style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border);">
+        <div style="font-size:calc(12px * var(--scale));font-weight:800;color:var(--brand);margin-bottom:8px;" id="sigunguStepTitle">2단계. 시·군·구 선택 (내 동네 정확한 건수)</div>
+        <div class="region-select-grid" id="sigunguListGrid" style="grid-template-columns:repeat(3,1fr);"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 상세 정보 모달 -->
+  <div class="overlay" id="detailModal">
+    <div class="bottom-sheet">
+      <div id="detailSheetContent"></div>
+
+      <!-- 정적 HTML 링크 영역 (페이지 로드 시점에 이미 존재) -->
+      <div class="sheet-block" style="margin-top:10px;">
+        <div style="font-size:calc(12px * var(--scale));font-weight:800;color:var(--text-sub);margin-bottom:8px;">🏛️ 정부 공식 서류 발급 사이트 바로가기</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <a target="_blank" rel="noopener" href="https://www.gov.kr/" style="font-size:12px;font-weight:700;color:var(--brand);background:#FFF;border:1px solid var(--border);padding:6px 10px;border-radius:8px;text-decoration:none;">정부24 (gov.kr) ↗</a>
+          <a target="_blank" rel="noopener" href="https://www.hometax.go.kr/" style="font-size:12px;font-weight:700;color:var(--brand);background:#FFF;border:1px solid var(--border);padding:6px 10px;border-radius:8px;text-decoration:none;">홈택스 (hometax.go.kr) ↗</a>
+          <a target="_blank" rel="noopener" href="https://efamily.scourt.go.kr/" style="font-size:12px;font-weight:700;color:var(--brand);background:#FFF;border:1px solid var(--border);padding:6px 10px;border-radius:8px;text-decoration:none;">전자가족시스템 ↗</a>
+          <a target="_blank" rel="noopener" href="https://www.nhis.or.kr/" style="font-size:12px;font-weight:700;color:var(--brand);background:#FFF;border:1px solid var(--border);padding:6px 10px;border-radius:8px;text-decoration:none;">건강보험공단 ↗</a>
+          <a target="_blank" rel="noopener" href="https://www.wetax.go.kr/" style="font-size:12px;font-weight:700;color:var(--brand);background:#FFF;border:1px solid var(--border);padding:6px 10px;border-radius:8px;text-decoration:none;">위택스 (wetax.go.kr) ↗</a>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+        <a id="staticModalApplyBtn" target="_blank" rel="noopener" href="https://www.gov.kr/" style="flex:1;min-width:140px;text-align:center;background:var(--brand);color:#FFF;text-decoration:none;padding:12px 14px;border-radius:12px;font-weight:800;font-size:calc(13px * var(--scale));">💻 공식 온라인 신청 ›</a>
+        <a id="staticModalMapBtn" target="_blank" rel="noopener" href="https://map.naver.com/" style="flex:1;min-width:140px;text-align:center;background:#FFF;color:var(--brand);border:1.5px solid var(--brand);text-decoration:none;padding:12px 14px;border-radius:12px;font-weight:800;font-size:calc(13px * var(--scale));">🗺️ 접수처 길찾기</a>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <a id="staticModalTelBtn" href="tel:110" style="flex:1;text-align:center;background:var(--surface-sub);color:var(--text);border:1px solid var(--border);text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:700;font-size:calc(12.5px * var(--scale));">📞 담당자 전화</a>
+        <a id="staticModalDetailBtn" target="_blank" rel="noopener" href="https://www.gov.kr/" style="flex:1.4;text-align:center;background:var(--surface-sub);color:var(--text);border:1px solid var(--border);text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:700;font-size:calc(12.5px * var(--scale));">📋 정부24 공고 상세 ›</a>
+      </div>
+      <div style="margin-top:8px;padding:8px 10px;background:var(--surface-sub);border-radius:10px;font-size:11.5px;color:var(--text-sub);">
+        <div style="font-weight:700;margin-bottom:2px;">🔗 공식 링크 (꾹 눌러 복사 가능)</div>
+        <div id="staticModalUrlLabel" style="word-break:break-all;user-select:text;-webkit-user-select:text;color:var(--brand);font-weight:600;">https://www.gov.kr/</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastMsg">알림</div>
+
+  <script>
+    // 전국 17개 시·도 정확 매핑
+    let REGIONS = [];
+    let BENEFIT_DATA = [];
+    const regionCache = {};
+
+    async function loadInitialData() {
+      try {
+        const metaRes = await fetch('./data/meta.json');
+        const meta = await metaRes.json();
+        REGIONS = meta.regions;
+        if (!REGIONS.find(r => r.id === currentRegionId)) currentRegionId = REGIONS[0].id;
+        const [natRes, regRes] = await Promise.all([
+          fetch('./data/all.json'),
+          fetch(`./data/${currentRegionId}.json`)
+        ]);
+        const natItems = await natRes.json();
+        const regItems = await regRes.json();
+        regionCache['all'] = natItems;
+        regionCache[currentRegionId] = regItems;
+        BENEFIT_DATA = [...regItems, ...natItems];
+        loadInitialData();
+      } catch (err) {
+        console.error('Data load error:', err);
+        el('cardsBox').innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted);">데이터를 불러오는 중 오류가 발생했습니다.</div>';
+      }
+    }
+
+    async function ensureRegionLoaded(regionId) {
+      if (!regionCache[regionId]) {
+        el('cardsBox').innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted);">지역 데이터를 불러오는 중...</div>';
+        const res = await fetch(`./data/${regionId}.json`);
+        regionCache[regionId] = await res.json();
+      }
+      BENEFIT_DATA = [...(regionCache[regionId] || []), ...(regionCache['all'] || [])];
+    }
+
+    const DOC_REGISTRY = {
+      '주민등록등본': { place: '정부24 (gov.kr)', url: 'https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A01010&CappBizCD=13100000015', note: 'gov.kr · 간편인증 무료 즉시 발급' },
+      '주민등록초본': { place: '정부24 (gov.kr)', url: 'https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A01010&CappBizCD=13100000016', note: 'gov.kr · 주소변동 이력 포함 발급' },
+      '가족관계증명서': { place: '전자가족시스템 (scourt.go.kr)', url: 'https://efamily.scourt.go.kr/', note: 'efamily.scourt.go.kr · 수수료 0원 온라인 발급' },
+      '소득금액증명원': { place: '국세청 홈택스 (hometax.go.kr)', url: 'https://www.hometax.go.kr/', note: 'hometax.go.kr · 간편인증 1분 출력' },
+      '건강보험료 납부확인서': { place: '건강보험공단 (nhis.or.kr)', url: 'https://www.nhis.or.kr/', note: 'nhis.or.kr · 자격·납부내역 무료 발급' },
+      '지방세 세목별 과세증명서': { place: '위택스 (wetax.go.kr)', url: 'https://www.wetax.go.kr/', note: 'wetax.go.kr · 무주택·지방세 납부 증빙' },
+      '사업자등록증명': { place: '국세청 홈택스 (hometax.go.kr)', url: 'https://www.hometax.go.kr/', note: 'hometax.go.kr · 소상공인·자영업자 필수' },
+      '졸업/재학증명서': { place: '정부24 (gov.kr)', url: 'https://www.gov.kr/', note: 'gov.kr · 대학·고교 민원 온라인 발급' },
+      '고용보험 피보험자격 내역': { place: '고용24 (work24.go.kr)', url: 'https://www.work24.go.kr/', note: 'work24.go.kr · 취업·실업 이력 발급' },
+      '임대차계약서 사본': { place: '직접 사진 촬영', url: null, note: '확정일자 도장 찍힌 계약서 원본 촬영' },
+      '통장 사본': { place: '모바일 뱅킹 앱', url: null, note: '지원금 입금받을 본인 계좌 앱에서 저장' },
+      '신분증 사본': { place: '주민등록증·운전면허증', url: null, note: '온라인 신청 시 모바일 신분증 또는 촬영본' }
+    };
+
+    
+
+    let currentRegionId = localStorage.getItem('gov_benefit_region') || 'gyeongnam';
+    let currentSigungu = localStorage.getItem('gov_benefit_sigungu') || '거제시';
+    let isLargeText = localStorage.getItem('gov_benefit_large_text') === '1';
+    let currentCategory = '전체';
+    let currentSourceScope = 'all'; // 'all' | 'sigungu' | 'prov' | 'nat'
+    let filterUrgentOnly = false;
+    let filterNewOnly = false;
+    let currentSearch = '';
+
+    const el = (id) => document.getElementById(id);
+
+    function applyFontSizeMode() {
+      document.body.classList.toggle('large-text', isLargeText);
+      const btn = el('fontToggleBtn');
+      const lbl = el('fontToggleLabel');
+      btn.classList.toggle('active', isLargeText);
+      lbl.textContent = isLargeText ? '기본글씨' : '큰글씨';
+    }
+
+    function showToast(text) {
+      const t = el('toastMsg');
+      t.textContent = text;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function getFilteredList() {
+      const q = currentSearch.trim().toLowerCase();
+      return BENEFIT_DATA.filter(item => {
+        // ★ 핵심: 선택한 시·도 + 시·군·구 + 도청 공통 + 전국 공통만 매칭!
+        let matchRegion = false;
+        if (item.regionId === 'all') {
+          matchRegion = true;
+        } else if (item.regionId === currentRegionId) {
+          if (!currentSigungu || currentSigungu === '전체') {
+            matchRegion = true;
+          } else {
+            matchRegion = (item.sigungu === '도/광역 공통' || item.sigungu === currentSigungu);
+          }
+        }
+        if (!matchRegion) return false;
+        if (currentSourceScope === 'sigungu' && (item.regionId === 'all' || item.sigungu === '도/광역 공통')) return false;
+        if (currentSourceScope === 'prov' && (item.regionId === 'all' || item.sigungu !== '도/광역 공통')) return false;
+        if (currentSourceScope === 'nat' && item.regionId !== 'all') return false;
+
+        if (q) {
+          const target = (item.title + ' ' + item.amount + ' ' + item.whoShort + ' ' + item.category + ' ' + item.regionLabel).toLowerCase();
+          if (!target.includes(q)) return false;
+        }
+        if (currentCategory !== '전체' && item.category !== currentCategory) return false;
+        if (filterUrgentOnly && (item.dday === null || item.dday > 7)) return false;
+        if (filterNewOnly && !item.isNew) return false;
+        return true;
+      });
+    }
+
+    function renderSidoChips() {
+      el('sidoChipsBox').innerHTML = REGIONS.map(r => `
+        <button class="sido-chip ${r.id === currentRegionId ? 'active' : ''}" onclick="switchRegion('${r.id}')" type="button">
+          <span>${r.short}</span>
+          <span class="sido-count-badge">${r.sidoTotalCount}</span>
+        </button>
+      `).join('');
+
+      const reg = REGIONS.find(r => r.id === currentRegionId) || REGIONS[0];
+      const sggs = reg.sigungus || [];
+      el('sigunguChipsBox').innerHTML = `
+        <button class="sido-chip ${(!currentSigungu || currentSigungu === '전체') ? 'active' : ''}" onclick="switchSigungu('전체')" type="button" style="font-size:11.5px;padding:5px 10px;">
+          <span>${reg.short} 전체</span>
+        </button>
+      ` + sggs.map(s => `
+        <button class="sido-chip ${currentSigungu === s.name ? 'active' : ''}" onclick="switchSigungu('${s.name}')" type="button" style="font-size:11.5px;padding:5px 10px;">
+          <span>${s.name}</span>
+          <span class="sido-count-badge">${s.count}</span>
+        </button>
+      `).join('');
+    }
+
+    window.switchSigungu = function(sggName) {
+      currentSigungu = sggName;
+      currentSourceScope = 'all';
+      localStorage.setItem('gov_benefit_sigungu', sggName);
+      renderScreen();
+    };
+
+    window.selectCategoryFromSummary = function(cat) {
+      currentCategory = (currentCategory === cat && cat !== '전체') ? '전체' : cat;
+      document.querySelectorAll('.icon-cat-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.cat === currentCategory);
+      });
+      renderScreen();
+    };
+
+    window.resetScopeAndFilter = function() {
+      currentSourceScope = 'all';
+      currentCategory = '전체';
+      document.querySelectorAll('.icon-cat-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+      renderScreen();
+    };
+
+    window.toggleSourceScope = function(scope) {
+      currentSourceScope = (currentSourceScope === scope) ? 'all' : scope;
+      renderScreen();
+      if (currentSourceScope !== 'all') {
+        el('scopeSummaryCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    };
+
+    window.switchRegion = async function(regionId) {
+      currentRegionId = regionId;
+      currentSigungu = '전체';
+      await ensureRegionLoaded(regionId);
+      localStorage.setItem('gov_benefit_region', regionId);
+      localStorage.setItem('gov_benefit_sigungu', '전체');
+      renderScreen();
+      const reg = REGIONS.find(r => r.id === regionId);
+      showToast(`${reg.label} 혜택으로 전환되었어요!`);
+    };
+
+    function renderScreen() {
+      const reg = REGIONS.find(r => r.id === currentRegionId) || REGIONS[0];
+      const sggObj = (currentSigungu && currentSigungu !== '전체') ? reg.sigungus.find(s => s.name === currentSigungu) : null;
+      
+      if (sggObj) {
+        el('townNameLabel').textContent = `${reg.short} ${sggObj.name}`;
+        const exactTotal = sggObj.count + reg.provCount + reg.natCount;
+        el('heroCountNum').textContent = exactTotal.toLocaleString();
+        el('heroBreakdown').innerHTML = `
+          <button class="scope-pill-btn ${currentSourceScope === 'sigungu' ? 'active' : ''}" onclick="toggleSourceScope('sigungu')" type="button">📍 ${sggObj.name} ${sggObj.count}건 ▾</button>
+          <button class="scope-pill-btn ${currentSourceScope === 'prov' ? 'active' : ''}" onclick="toggleSourceScope('prov')" type="button">🏢 ${reg.label} ${reg.provCount}건 ▾</button>
+          <button class="scope-pill-btn ${currentSourceScope === 'nat' ? 'active' : ''}" onclick="toggleSourceScope('nat')" type="button">🇰🇷 정부 공통 ${reg.natCount.toLocaleString()}건 ▾</button>
+        `;
+      } else {
+        el('townNameLabel').textContent = `${reg.label} 전체`;
+        const sidoSum = reg.sidoTotalCount + reg.natCount;
+        el('heroCountNum').textContent = sidoSum.toLocaleString();
+        el('heroBreakdown').innerHTML = `
+          <button class="scope-pill-btn ${currentSourceScope === 'prov' ? 'active' : ''}" onclick="toggleSourceScope('prov')" type="button">🏢 ${reg.short} 도·광역 ${reg.provCount}건 ▾</button>
+          <button class="scope-pill-btn ${currentSourceScope === 'nat' ? 'active' : ''}" onclick="toggleSourceScope('nat')" type="button">🇰🇷 정부 공통 ${reg.natCount.toLocaleString()}건 ▾</button>
+          <span style="font-size:11px;color:var(--text-muted);align-self:center;">(시·군 선택 시 더 정확해요)</span>
+        `;
+      }
+
+      const regionPool = BENEFIT_DATA.filter(i => {
+        if (i.regionId === 'all') return true;
+        if (i.regionId !== currentRegionId) return false;
+        if (!currentSigungu || currentSigungu === '전체') return true;
+        return i.sigungu === '도/광역 공통' || i.sigungu === currentSigungu;
+      });
+      const urgentNum = regionPool.filter(i => i.dday !== null && i.dday <= 7).length;
+      const newNum = regionPool.filter(i => i.isNew).length;
+
+      el('urgentCount').textContent = `${urgentNum}건`;
+      el('newCount').textContent = `${newNum}건`;
+
+      el('btnUrgent').classList.toggle('active', filterUrgentOnly);
+      el('btnNew').classList.toggle('active', filterNewOnly);
+      el('urgentCheck').textContent = filterUrgentOnly ? '✓ 선택됨' : '';
+      el('newCheck').textContent = filterNewOnly ? '✓ 선택됨' : '';
+
+      el('searchClearBtn').style.display = currentSearch.trim() ? 'block' : 'none';
+
+      renderSidoChips();
+
+      const items = getFilteredList();
+      const q = currentSearch.trim();
+
+      // 활성 필터 바 표시
+      const filterParts = [];
+      if (q) filterParts.push(`전국 검색: "${q}"`);
+      if (filterUrgentOnly) filterParts.push('마감 임박(D-7)만 보기');
+      if (filterNewOnly) filterParts.push('7일 내 신규만 보기');
+      if (currentCategory !== '전체') filterParts.push(`카테고리: ${currentCategory}`);
+
+      const fBar = el('activeFilterBar');
+      if (filterParts.length > 0) {
+        fBar.classList.add('show');
+        el('activeFilterText').textContent = filterParts.join(' · ');
+      } else {
+        fBar.classList.remove('show');
+      }
+
+      if (q) {
+        el('listTitleText').textContent = `전국 전체 "${q}" 검색 결과 (${items.length}건)`;
+      } else {
+        el('listTitleText').textContent = `${reg.short} + 전국 공통 혜택 (${items.length}건)`;
+      }
+
+      const sCard = el('scopeSummaryCard');
+      if (currentSourceScope !== 'all') {
+        const scopePool = BENEFIT_DATA.filter(item => {
+          let matchRegion = false;
+          if (item.regionId === 'all') {
+            matchRegion = true;
+          } else if (item.regionId === currentRegionId) {
+            if (!currentSigungu || currentSigungu === '전체') {
+              matchRegion = true;
+            } else {
+              matchRegion = (item.sigungu === '도/광역 공통' || item.sigungu === currentSigungu);
+            }
+          }
+          if (!matchRegion) return false;
+          if (currentSourceScope === 'sigungu' && (item.regionId === 'all' || item.sigungu === '도/광역 공통')) return false;
+          if (currentSourceScope === 'prov' && (item.regionId === 'all' || item.sigungu !== '도/광역 공통')) return false;
+          if (currentSourceScope === 'nat' && item.regionId !== 'all') return false;
+          return true;
+        });
+
+        const catCounts = {};
+        scopePool.forEach(i => { catCounts[i.category] = (catCounts[i.category] || 0) + 1; });
+        
+        const catChips = [
+          `<button class="scope-cat-chip ${currentCategory === '전체' ? 'active' : ''}" onclick="selectCategoryFromSummary('전체')" type="button">전체 ${scopePool.length}건</button>`,
+          ...Object.entries(catCounts).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `
+            <button class="scope-cat-chip ${currentCategory === k ? 'active' : ''}" onclick="selectCategoryFromSummary('${k}')" type="button">
+              ${k} ${v}건
+            </button>
+          `)
+        ].join('');
+
+        const scopeTitle = currentSourceScope === 'sigungu' ? `📍 ${sggObj ? sggObj.name : ''} 자체 사업 요약` : (currentSourceScope === 'prov' ? `🏢 ${reg.label} 광역 사업 요약` : '🇰🇷 정부 공통 사업 요약 (인기 TOP)');
+        sCard.innerHTML = `
+          <div class="scope-summary-head">
+            <span>${scopeTitle} (${items.length}건 표시)</span>
+            <button onclick="resetScopeAndFilter()" style="background:#FFF;border:1px solid var(--brand);color:var(--brand);border-radius:6px;padding:3px 8px;font-size:11px;font-weight:800;cursor:pointer;" type="button">전체 보기 ✕</button>
+          </div>
+          <div class="scope-cat-chips">${catChips}</div>
+        `;
+        sCard.classList.add('show');
+      } else {
+        sCard.classList.remove('show');
+      }
+
+      const container = el('cardsBox');
+      if (!items.length) {
+        container.innerHTML = `
+          <div style="text-align:center;padding:36px 16px;background:var(--surface);border-radius:var(--radius);border:1px dashed var(--border);color:var(--text-muted);font-size:calc(14px * var(--scale));">
+            해당 조건에 맞는 사업이 없어요.<br/>상단의 <strong>[전체 보기 ✕]</strong>를 누르거나 다른 검색어를 입력해 보세요!
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map(item => `
+        <article class="benefit-card" onclick="openBenefitDetail('${item.id}')">
+          <div class="card-top-row">
+            <div class="tag-cluster">
+              ${item.dday !== null 
+                ? `<span class="badge dday">🚨 D-${item.dday} (${item.deadlineLabel})</span>` 
+                : `<span class="badge always">${item.deadlineLabel}</span>`
+              }
+              ${item.isNew ? `<span class="badge new">🆕 신규</span>` : ''}
+              <span class="badge loc">${item.regionLabel}</span>
+              <span class="badge method">${item.method}</span>
+            </div>
+          </div>
+
+          <h3 class="card-title">${item.title}</h3>
+          <div class="card-amount-tag">${item.amount}</div>
+          <div class="card-who-text">
+            <span>👤</span>
+            <span>${item.whoShort}</span>
+          </div>
+
+          <div class="card-bottom-bar">
+            <span class="doc-highlight">📑 서류 ${item.docs.length}종 · 📞 ${item.contactTel}</span>
+            <span style="font-weight:700;color:var(--brand);">자세히 ›</span>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    window.openBenefitDetail = function(id) {
+      const item = BENEFIT_DATA.find(i => i.id === id);
+      if (!item) return;
+
+      const docRows = item.docs.map(docName => {
+        const info = DOC_REGISTRY[docName] || { place: '발급처 확인', url: null, note: '주민센터 또는 온라인' };
+        return `
+          <div class="doc-item">
+            <div>
+              <div class="doc-tit">📄 ${docName}</div>
+              <div class="doc-sub">${info.note}</div>
+            </div>
+            ${info.url 
+              ? `<a class="doc-action-link" href="${info.url}">${info.place} ›</a>`
+              : `<span class="doc-action-static">${info.place}</span>`
+            }
+          </div>
+        `;
+      }).join('');
+
+      const cleanTel = (item.contactTel || '110').replace(/^[^0-9]+/, '').split(/[,/]/)[0].trim() || '110';
+      el('detailSheetContent').innerHTML = `
+        <div class="sheet-header-box">
+          <div>
+            <div class="tag-cluster" style="margin-bottom:6px;">
+              ${item.dday !== null ? `<span class="badge dday">🚨 D-${item.dday} (${item.deadlineLabel})</span>` : `<span class="badge always">${item.deadlineLabel}</span>`}
+              <span class="badge loc">${item.regionLabel}</span>
+              <span class="badge method">${item.method}</span>
+            </div>
+            <h2 style="margin:0;font-size:calc(18px * var(--scale));font-weight:800;line-height:1.3;">${item.title}</h2>
+            ${item.purpose ? `<div style="font-size:calc(12px * var(--scale));color:var(--text-sub);margin-top:6px;line-height:1.4;">${item.purpose}</div>` : ''}
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button class="sheet-close-circle" style="font-size:14px;" onclick="shareBenefit('${item.title.replace(/'/g, "\'")}', '${item.amount.replace(/'/g, "\'")}')" type="button" title="공유">🔗</button>
+            <button class="sheet-close-circle" onclick="closeDetailModal()" type="button">✕</button>
+          </div>
+        </div>
+
+        <div class="sheet-block" onclick="toggleMoreBox('moreSupportBox', 'moreSupportBtn')" style="cursor:pointer;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <div class="sheet-block-title" style="margin-bottom:0;">💰 얼마나 주나요? (지원 혜택)</div>
+            <span id="moreSupportBtn" style="font-size:11.5px;font-weight:800;color:var(--brand);background:var(--brand-soft);padding:3px 8px;border-radius:6px;">자세히 보기 ▼</span>
+          </div>
+          <div class="sheet-block-amount">${item.amount}</div>
+          <div class="sheet-block-desc">${item.amountDetail}</div>
+          <div id="moreSupportBox" style="display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);font-size:calc(12.5px * var(--scale));color:var(--text);line-height:1.55;white-space:pre-line;">${item.fullSupport || item.amountDetail}</div>
+        </div>
+
+        <div class="sheet-block" onclick="toggleMoreBox('moreTargetBox', 'moreTargetBtn')" style="cursor:pointer;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <div class="sheet-block-title" style="margin-bottom:0;">👤 누가 받나요? (신청 자격) ${item.ageLabel ? `<span style="background:var(--brand-soft);color:var(--brand);padding:2px 7px;border-radius:5px;font-size:11px;font-weight:800;margin-left:4px;">${item.ageLabel}</span>` : ''}</div>
+            <span id="moreTargetBtn" style="font-size:11.5px;font-weight:800;color:var(--brand);background:var(--brand-soft);padding:3px 8px;border-radius:6px;">선정기준 더보기 ▼</span>
+          </div>
+          <ul>${item.whoList.map(w => `<li>${w}</li>`).join('')}</ul>
+          <div id="moreTargetBox" style="display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);font-size:calc(12.5px * var(--scale));color:var(--text);line-height:1.55;white-space:pre-line;"><strong>[지원 대상 상세]</strong>
+${item.fullTarget || '공고 참조'}
+
+${item.fullCriteria ? `<strong>[선정 기준 전문]</strong>
+${item.fullCriteria}` : ''}</div>
+        </div>
+
+        <div class="sheet-block">
+          <div class="sheet-block-title">📑 필요한 서류 & 1분 무료 발급 사이트</div>
+          ${item.docsRaw ? `<div style="font-size:calc(12px * var(--scale));color:var(--text-sub);background:#FFF;border:1px solid var(--border);padding:8px 10px;border-radius:8px;margin-bottom:8px;"><strong>공식 구비서류 안내:</strong> ${item.docsRaw}</div>` : ''}
+          <div class="docs-cluster">${docRows}</div>
+        </div>
+
+        <div class="sheet-block" style="border:1.5px solid var(--brand);background:#F0FDFA;">
+          <div class="sheet-block-title" style="color:var(--brand);font-weight:800;">🚀 서류 준비 끝! 어디서 어떻게 신청하나요?</div>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:calc(13px * var(--scale));">
+            <div style="display:flex;align-items:flex-start;gap:8px;">
+              <span style="background:var(--brand);color:#FFF;font-size:11px;font-weight:800;padding:2px 6px;border-radius:4px;flex-shrink:0;margin-top:2px;">1단계</span>
+              <div><strong>신청 방식:</strong> ${item.method} ${item.isOnline ? '(💻 온라인 비대면 신청 가능)' : '(🏢 현장 방문 접수)'}</div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:8px;">
+              <span style="background:var(--brand);color:#FFF;font-size:11px;font-weight:800;padding:2px 6px;border-radius:4px;flex-shrink:0;margin-top:2px;">2단계</span>
+              <div><strong>접수처:</strong> ${item.place}</div>
+            </div>
+                      </div>
+        </div>
+
+        <div class="sheet-block">
+          <div class="sheet-block-title">📞 담당 부서 & 직통 문의처</div>
+          <div class="contact-box">
+            <div class="contact-info-left">
+              <span class="contact-dept">${item.contactDept}</span>
+              <span class="contact-tel-num">전화: ${cleanTel}</span>
+            </div>
+            <a class="contact-call-btn" href="tel:${cleanTel}"><span>📞</span><span>${cleanTel} 전화</span></a>
+          </div>
+        </div>
+      `;
+
+      el('staticModalApplyBtn').href = item.applyUrl || 'https://www.gov.kr/';
+      el('staticModalApplyBtn').textContent = `💻 ${item.applySiteName || '공식 온라인 신청'} ›`;
+      el('staticModalMapBtn').href = `https://map.naver.com/v5/search/${encodeURIComponent(item.place || '주민센터')}`;
+      el('staticModalTelBtn').href = `tel:${cleanTel}`;
+      el('staticModalTelBtn').textContent = `📞 ${cleanTel} 전화걸기`;
+      el('staticModalDetailBtn').href = item.detailUrl || item.applyUrl || 'https://www.gov.kr/';
+      el('staticModalUrlLabel').textContent = item.applyUrl || item.detailUrl || 'https://www.gov.kr/';
+      el('detailModal').classList.add('open');
+    };
+
+    window.toggleMoreBox = function(boxId, btnId) {
+      const box = el(boxId);
+      const btn = el(btnId);
+      if (!box) return;
+      const isOpen = box.style.display === 'block';
+      box.style.display = isOpen ? 'none' : 'block';
+      if (btn) btn.textContent = isOpen ? '자세히 보기 ▼' : '접기 ▲';
+    };
+
+
+
+    window.closeDetailModal = function() {
+      el('detailModal').classList.remove('open');
+    };
+
+    window.shareBenefit = function(title, amount) {
+      if (navigator.share) {
+        navigator.share({
+          title: `[정부지원금] ${title}`,
+          text: `${title} - ${amount}\n필요 서류와 문의처까지 한눈에 확인하세요.`,
+          url: window.location.href
+        }).catch(() => {});
+      } else {
+        showToast('실제 웹페이지에서 바로 공유창이 열립니다!');
+      }
+    };
+
+    function renderTownGrid() {
+      const reg = REGIONS.find(r => r.id === currentRegionId) || REGIONS[0];
+      el('townListGrid').innerHTML = REGIONS.map(r => `
+        <button class="reg-button ${r.id === currentRegionId ? 'selected' : ''}" onclick="selectSidoInModal('${r.id}')" type="button" style="padding:7px 4px;font-size:12px;">
+          ${r.short}
+          <small style="font-size:10px;">${r.sidoTotalCount}</small>
+        </button>
+      `).join('');
+
+      el('sigunguStepTitle').textContent = `2단계. ${reg.label} 내 시·군·구 선택`;
+      const sggs = reg.sigungus || [];
+      el('sigunguListGrid').innerHTML = `
+        <button class="reg-button ${(!currentSigungu || currentSigungu === '전체') ? 'selected' : ''}" onclick="selectSigunguModal('전체')" type="button" style="padding:8px 6px;">
+          ${reg.short} 전체
+          <small>${reg.sidoTotalCount}건</small>
+        </button>
+      ` + sggs.map(s => `
+        <button class="reg-button ${currentSigungu === s.name ? 'selected' : ''}" onclick="selectSigunguModal('${s.name}')" type="button" style="padding:8px 6px;">
+          ${s.name}
+          <small>자체 ${s.count}건</small>
+        </button>
+      `).join('');
+    }
+
+    window.selectSidoInModal = function(id) {
+      currentRegionId = id;
+      currentSigungu = '전체';
+      localStorage.setItem('gov_benefit_region', id);
+      renderTownGrid();
+      renderScreen();
+      el('sigunguSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+
+    window.selectSigunguModal = function(sggName) {
+      currentSigungu = sggName;
+      localStorage.setItem('gov_benefit_sigungu', sggName);
+      el('townModal').classList.remove('open');
+      renderScreen();
+    };
+
+    el('fontToggleBtn').onclick = () => {
+      isLargeText = !isLargeText;
+      localStorage.setItem('gov_benefit_large_text', isLargeText ? '1' : '0');
+      applyFontSizeMode();
+      showToast(isLargeText ? '어르신 큰 글씨 모드가 켜졌어요!' : '기본 글씨 크기로 돌아왔어요!');
+    };
+
+    el('openTownBtn').onclick = () => {
+      renderTownGrid();
+      el('townModal').classList.add('open');
+    };
+    el('closeTownBtn').onclick = () => el('townModal').classList.remove('open');
+    el('townModal').onclick = (e) => { if (e.target === el('townModal')) el('townModal').classList.remove('open'); };
+    el('detailModal').onclick = (e) => { if (e.target === el('detailModal')) el('detailModal').classList.remove('open'); };
+
+    el('headerShareBtn').onclick = () => {
+      window.shareBenefit('전국 정부지원금 한눈에 찾기', '전국 229개 시군구 매일 새벽 5시 갱신');
+    };
+
+    el('btnUrgent').onclick = () => {
+      filterUrgentOnly = !filterUrgentOnly;
+      if (filterUrgentOnly) filterNewOnly = false;
+      renderScreen();
+    };
+    el('btnNew').onclick = () => {
+      filterNewOnly = !filterNewOnly;
+      if (filterNewOnly) filterUrgentOnly = false;
+      renderScreen();
+    };
+
+    const POPULAR_KEYWORDS = [
+      '월세', '전세', '청년지원금', '소상공인', '출산축하금', 'K-패스', '건강검진', '바우처', '난방비', '어르신'
+    ];
+
+    function renderPopularChips() {
+      el('popularChips').innerHTML = POPULAR_KEYWORDS.map(kw => `
+        <button class="suggest-chip" onclick="applyKeyword('${kw}')" type="button">
+          <span>#</span><span>${kw}</span>
+        </button>
+      `).join('');
+    }
+
+    function updateSuggestions(q) {
+      const suggestBox = el('suggestBox');
+      const popularChips = el('popularChips');
+      const suggestList = el('suggestList');
+      const label = el('suggestLabel');
+      const curReg = REGIONS.find(r => r.id === currentRegionId) || REGIONS[0];
+
+      // ★ 선택한 지역 + 전국 공통 풀에서만 연관 검색어 추천
+      const localPool = BENEFIT_DATA.filter(item => {
+        if (item.regionId === 'all') return true;
+        if (item.regionId !== currentRegionId) return false;
+        if (!currentSigungu || currentSigungu === '전체') return true;
+        return item.sigungu === '도/광역 공통' || item.sigungu === currentSigungu;
+      });
+
+      if (!q) {
+        label.innerHTML = `🔥 <strong>${curReg.short}</strong> 맞춤 인기 검색어 <span style="font-size:10px;color:var(--text-muted);">(지역 연관)</span>`;
+        popularChips.style.display = 'flex';
+        suggestList.style.display = 'none';
+        suggestBox.classList.add('show');
+        renderPopularChips();
+        return;
+      }
+
+      const matches = localPool.filter(item => 
+        item.title.toLowerCase().includes(q) || (item.regionLabel && item.regionLabel.toLowerCase().includes(q))
+      ).sort((a, b) => {
+        const aLocal = a.regionId === currentRegionId ? 2 : 1;
+        const bLocal = b.regionId === currentRegionId ? 2 : 1;
+        return bLocal - aLocal;
+      });
+
+      if (!matches.length) {
+        label.innerHTML = `<span>💡 ${curReg.short} 내 "${q}" 검색 결과가 없습니다</span>`;
+        popularChips.style.display = 'none';
+        suggestList.style.display = 'none';
+        suggestBox.classList.add('show');
+        return;
+      }
+
+      label.innerHTML = `<span>📍 <strong>${curReg.short} + 전국</strong> 맞춤 연관 (${matches.length}건)</span>`;
+      popularChips.style.display = 'none';
+      suggestList.style.display = 'flex';
+
+      suggestList.innerHTML = matches.slice(0, 5).map(m => `
+        <div class="suggest-item" onclick="openFromSuggest('${m.id}', '${m.title.replace(/'/g, "\'")}')">
+          <span class="suggest-item-name">
+            <span style="color:var(--brand);font-size:12px;">🔍</span>
+            <span>${m.title}</span>
+          </span>
+          <span class="suggest-item-tag" style="${m.regionId === currentRegionId ? 'background:var(--brand-soft);color:var(--brand);font-weight:800;border:1px solid var(--brand);' : ''}">
+            ${m.regionLabel}${m.regionId === currentRegionId ? ' ★내지역' : ''}
+          </span>
+        </div>
+      `).join('');
+
+      suggestBox.classList.add('show');
+    }
+
+    window.openFromSuggest = function(id, title) {
+      el('searchBox').value = title;
+      currentSearch = title;
+      el('suggestBox').classList.remove('show');
+      renderScreen();
+      openBenefitDetail(id);
+    };
+
+    window.applyKeyword = function(kw) {
+      el('searchBox').value = kw;
+      currentSearch = kw;
+      el('suggestBox').classList.remove('show');
+      renderScreen();
+    };
+
+    el('searchBox').onfocus = () => {
+      updateSuggestions(el('searchBox').value.trim().toLowerCase());
+    };
+
+    el('searchBox').oninput = (e) => {
+      currentSearch = e.target.value;
+      const q = currentSearch.trim().toLowerCase();
+      updateSuggestions(q);
+      renderScreen();
+    };
+
+    el('closeSuggestBtn').onclick = (e) => {
+      e.stopPropagation();
+      el('suggestBox').classList.remove('show');
+    };
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.search-wrap')) {
+        el('suggestBox').classList.remove('show');
+      }
+    });
+    el('searchClearBtn').onclick = () => {
+      currentSearch = '';
+      el('searchBox').value = '';
+      renderScreen();
+    };
+
+    el('resetFilterBtn').onclick = () => {
+      currentSearch = '';
+      el('searchBox').value = '';
+      filterUrgentOnly = false;
+      filterNewOnly = false;
+      currentCategory = '전체';
+      currentSourceScope = 'all';
+      document.querySelectorAll('.icon-cat-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+      renderScreen();
+    };
+
+    el('iconCats').onclick = (e) => {
+      const btn = e.target.closest('.icon-cat-btn');
+      if (!btn) return;
+      document.querySelectorAll('.icon-cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentCategory = btn.dataset.cat;
+      renderScreen();
+    };
+
+    applyFontSizeMode();
+    loadInitialData();
+  </script>
+</body>
+</html>
