@@ -66,7 +66,9 @@ def build(master_path, out_dir):
             sg = (it.get('sigungu') or '-').strip() or '-'
             cnt[sg] = cnt.get(sg, 0) + 1
         prov = sum(v for k, v in cnt.items() if k in PROV_SIGUNGU)
-        sigungus = [{'name': k, 'count': v} for k, v in sorted(cnt.items(), key=lambda kv: -kv[1])]
+        # '도/광역 공통'은 provCount 로 따로 세고, 시군구 목록에는 넣지 않는다(기존 meta 형식 유지)
+        sigungus = [{'name': k, 'count': v} for k, v in sorted(cnt.items(), key=lambda kv: -kv[1])
+                    if k not in PROV_SIGUNGU]
         regions_meta.append({
             'id': rid,
             'short': short,
