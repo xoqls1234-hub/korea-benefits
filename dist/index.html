@@ -1591,9 +1591,14 @@
       return t.slice(0, n).replace(/[\s,·~\-]+$/, '') + '…';
     }
 
+    // whoShort가 없는 항목(복지로·기업마당 등)은 대상 원문 → 연령 → 기본 문구 순으로 대체
+    function whoLabel(item, n) {
+      return clip(item.whoShort || item.fullTarget || item.ageLabel || '대상 안내 확인', n || 62);
+    }
+
     // 데이터에 supportType이 없을 때를 대비한 안전망
     function guessSupportType(item) {
-      const t = [item.title, item.amountDetail, item.whoShort].join(' ');
+      const t = [item.title, item.amountDetail, item.whoShort || item.fullTarget || ''].join(' ');
       if (/융자|보증|대출/.test(t)) return '융자·보증';
       if (/감면|경감|면제|할인/.test(t)) return '감면·할인';
       if (/바우처|이용권|쿠폰|상품권/.test(t)) return '이용권·바우처';
@@ -1652,7 +1657,7 @@
 
     function itemTargets(item) {
       if (item.targets && item.targets.length) return item.targets;
-      const t = [item.title, item.whoShort, item.fullTarget, item.ageLabel].join(' ');
+      const t = [item.title, item.whoShort || '', item.fullTarget || '', item.ageLabel || ''].join(' ');
       const out = [];
       if (/청년|만\s*1[89]\s*[~\-]\s*3[0-9]|만\s*2[0-9]\s*[~\-]\s*3[0-9]/.test(t)) out.push('청년');
       if (/어르신|노인|고령|만\s*(6[0-9]|7[0-9]|8[0-9])\s*세\s*이상/.test(t)) out.push('어르신');
@@ -1699,7 +1704,7 @@
         if (currentSourceScope === 'nat' && item.regionId !== 'all') return false;
 
         if (q) {
-          const target = (item.title + ' ' + item.amount + ' ' + item.whoShort + ' ' + item.category + ' ' + item.regionLabel + ' ' + itemTargets(item).join(' ')).toLowerCase();
+          const target = (item.title + ' ' + item.amount + ' ' + (item.whoShort || item.fullTarget || '') + ' ' + item.category + ' ' + item.regionLabel + ' ' + itemTargets(item).join(' ')).toLowerCase();
           if (!target.includes(q)) return false;
         }
         if (currentCategory !== '전체' && item.category !== currentCategory) return false;
@@ -1914,7 +1919,7 @@
           <div class="card-amount-tag">${item.amount}</div>
           <div class="card-who-text">
             <span>👤</span>
-            <span>${item.whoShort}</span>
+            <span>${esc(whoLabel(item, 60))}</span>
           </div>
 
           <div class="card-bottom-bar">
@@ -1985,7 +1990,7 @@
         <div class="summary-grid">
           <div class="summary-box">
             <span class="summary-label">👤 누가</span>
-            <span class="summary-value">${esc(clip(item.whoShort || (item.whoList || []).join(' '), 62))}</span>
+            <span class="summary-value">${esc(whoLabel(item, 62))}</span>
           </div>
           <div class="summary-box hl">
             <span class="summary-label">💰 무엇을</span>
