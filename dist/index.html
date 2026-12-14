@@ -2053,8 +2053,7 @@ ${item.fullCriteria}` : ''}</div>
           <div class="sheet-block-title">📞 담당 부서 & 직통 문의처</div>
           <div class="contact-box">
             <div class="contact-info-left">
-              <span class="contact-dept">${item.contactDept}</span>
-              <span class="contact-tel-num">전화: ${cleanTel}</span>
+              <span class="contact-dept">${item.contactDept || '담당 부서'}</span>
             </div>
             <a class="contact-call-btn" href="tel:${cleanTel}"><span>📞</span><span>${cleanTel} 전화</span></a>
           </div>
