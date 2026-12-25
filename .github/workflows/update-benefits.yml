@@ -1,0 +1,45 @@
+name: Update benefits data (daily 05:00 KST)
+
+on:
+  schedule:
+    # 매일 05:00 KST (UTC 20:00) — GitHub Actions cron 은 UTC 기준
+    - cron: '0 20 * * *'
+  workflow_dispatch:  # 수동 즉시 실행
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-benefits
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Collect official APIs and rebuild dist/data
+        env:
+          DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
+        run: python3 scripts/update_benefits.py
+
+      - name: Commit and push if data changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist/data dist/about.html
+          if git diff --cached --quiet; then
+            echo "No data changes to commit."
+            exit 0
+          fi
+          TODAY_KST=$(TZ=Asia/Seoul date +%Y-%m-%d)
+          git commit -m "chore(data): auto-update benefits data ${TODAY_KST}"
+          git push origin HEAD:main
