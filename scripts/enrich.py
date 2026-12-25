@@ -7,6 +7,7 @@ dist/data/*.json 의 각 혜택 항목에 아래 3개 필드를 채워 넣는다
   - updatedAt   : 등록·수정일 'YYYY-MM-DD' (없으면 null) — '최근 등록·수정 혜택' 정렬용
   - targets     : 대상별 필터 태그 배열
                    ('청년','어르신','임신·육아','소상공인','저소득','다자녀·한부모','장애인')
+  - contactTel  : 문의처 문자열에서 대표 전화번호 하나로 정리
 
 근거 데이터(1차 원문)
   - assets/gov24_all.json        : 지원유형 / 수정일시 / 사용자구분
@@ -149,6 +150,20 @@ def updated_at(item, gov, bnat, bloc, biz):
     return None
 
 
+def clean_tel(raw):
+    """문의처 문자열에서 대표 전화번호 하나만 뽑는다(2026-12-14 라이브 정리 기준과 동일)."""
+    s = raw or ''
+    # 055-211-5245, 02-1234-5678, 1588-0000 같은 전체 번호를 우선
+    m = re.search(r'(0\d{1,2}[-\s]\d{3,4}[-\s]\d{4}|1\d{3}[-\s]\d{4})', s)
+    if m:
+        return m.group(1).replace(' ', '-')
+    # 그다음 110, 129, 1350 같은 대표번호
+    m2 = re.search(r'\b(1[0-9]{2,3})\b', s)
+    if m2:
+        return m2.group(1)
+    return '110'
+
+
 def targets(item, gov, bnat, bloc, biz):
     sid = item['id']
     tags = set()
@@ -197,6 +212,7 @@ def main():
             item['supportType'] = support_type(item, gov, bnat, bloc, biz)
             item['updatedAt'] = updated_at(item, gov, bnat, bloc, biz)
             item['targets'] = targets(item, gov, bnat, bloc, biz)
+            item['contactTel'] = clean_tel(item.get('contactTel'))
             total += 1
         with open(path, 'w', encoding='utf-8') as f:
             json.dump(items, f, ensure_ascii=False)
