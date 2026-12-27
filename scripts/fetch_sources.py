@@ -32,8 +32,8 @@ import urllib.request
 import xml.etree.ElementTree as ET
 
 USER_AGENT = 'korea-benefits-updater/1.0'
-RETRIES = 3
-TIMEOUT = 60
+RETRIES = 5
+TIMEOUT = 90
 
 
 def _clean(msg, key):

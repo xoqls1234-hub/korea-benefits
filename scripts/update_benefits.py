@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""korea-benefits 일일 자동 갱신 파이프라인 (GitHub Actions 05:00 KST 실행용)
+"""korea-benefits 일일 자동 갱신 파이프라인 (GitHub Actions 04:37·07:23 KST 실행용)
 
   1) 4대 공식 API 원문 수집 (보조금24 3종 · 복지로 2종 · 기업마당)
   2) 보조금24 정제 → 4대 출처 통합 마스터 병합
