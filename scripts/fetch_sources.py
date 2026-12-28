@@ -19,6 +19,12 @@
 
 인증키는 요청 URL에만 쓰며 화면·파일에 출력하지 않는다.
 
+타임아웃 안전 폴백
+  4/6 복지로 지자체복지서비스만 예외(타임아웃 등)로 실패해도 수집 전체를 중단하지 않는다.
+  실패하면 경고를 남기고 bokjiro_local.json 을 저장하지 않은 채 5/6·6/6 을 계속 수집하며,
+  fetch_all 은 (건수 dict, 실패 dict) 를 돌려준다. 나머지 5개 엔드포인트는 기존처럼
+  예외를 그대로 올린다.
+
 사용법
   DATA_GO_KR_API_KEY=... python3 scripts/fetch_sources.py --out build/raw
 """
@@ -178,11 +184,16 @@ def _save(out_dir, name, payload):
 
 
 def fetch_all(out_dir, key=None):
-    """4대 출처를 모두 수집해 out_dir 에 저장하고, 건수 dict 를 돌려준다."""
+    """4대 출처를 모두 수집해 out_dir 에 저장하고, (건수 dict, 실패 dict) 를 돌려준다.
+
+    4/6 복지로 지자체복지서비스만 예외를 삼키고 failed['bokjiro_local'] 에 오류 요약을 담는다.
+    (호출자 update_benefits.py 가 직전 데이터로 폴백한다.)
+    """
     key = (key or os.environ.get('DATA_GO_KR_API_KEY') or '').strip()
     if not key:
         raise SystemExit('DATA_GO_KR_API_KEY 환경변수가 비어 있습니다. (GitHub Actions: Repository secret 등록 필요)')
     os.makedirs(out_dir, exist_ok=True)
+    failed = {}
 
     print('1/6 보조금24 serviceList 수집', flush=True)
     gov24_all = fetch_odcloud('serviceList', key)
@@ -197,8 +208,14 @@ def fetch_all(out_dir, key=None):
     _save(out_dir, 'gov24_conditions.json', gov24_conditions)
 
     print('4/6 복지로 지자체복지서비스 수집', flush=True)
-    bokjiro_local = fetch_bokjiro_local(key)
-    _save(out_dir, 'bokjiro_local.json', bokjiro_local)
+    bokjiro_local = []
+    try:
+        bokjiro_local = fetch_bokjiro_local(key)
+        _save(out_dir, 'bokjiro_local.json', bokjiro_local)
+    except Exception as exc:  # noqa: BLE001 - 4/6 전용 타임아웃 안전 폴백
+        failed['bokjiro_local'] = f'{type(exc).__name__}: {_clean(exc, key)[:200]}'
+        print(f'  ! [경고] 복지로 지자체복지서비스(4/6) 수집 실패: {failed["bokjiro_local"]}', flush=True)
+        print('  ! [경고] bokjiro_local.json 은 저장하지 않고 5/6·6/6 수집을 계속합니다.', flush=True)
 
     print('5/6 복지로 중앙부처복지서비스 수집', flush=True)
     bokjiro_national = fetch_bokjiro_national(key)
@@ -216,8 +233,9 @@ def fetch_all(out_dir, key=None):
         'bokjiro_national': len(bokjiro_national),
         'bizinfo': len(bizinfo),
     }
-    print('수집 완료: ' + ', '.join(f'{k} {v:,}' for k, v in counts.items()), flush=True)
-    return counts
+    label = '수집 완료(4/6 실패)' if failed else '수집 완료'
+    print(label + ': ' + ', '.join(f'{k} {v:,}' for k, v in counts.items()), flush=True)
+    return counts, failed
 
 
 def main():
@@ -227,9 +245,12 @@ def main():
     ap.add_argument('--out', default=os.path.join(root, 'build', 'raw'), help='원문 JSON 저장 폴더')
     args = ap.parse_args()
     try:
-        fetch_all(args.out)
+        _counts, failed = fetch_all(args.out)
     except Exception as exc:  # noqa: BLE001
         print(f'수집 실패: {_clean(exc, os.environ.get("DATA_GO_KR_API_KEY", ""))}', file=sys.stderr)
+        sys.exit(1)
+    if failed:
+        print('일부 원문 수집 실패: ' + ', '.join(failed), file=sys.stderr)
         sys.exit(1)
 
 
